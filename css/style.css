@@ -218,9 +218,11 @@ input[type="color"]::-moz-color-swatch { border: none; border-radius: 50%; }
 .side::-webkit-scrollbar { width: 6px; }
 .side::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
 
-.widget { padding: 14px 14px 15px; flex: none; }
-.w-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.widget { padding: 14px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.widget > *:empty { display: none; }
+.w-head { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .w-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; flex: 1; }
+.w-icon .ic { width: 15px; height: 15px; stroke-width: 2.2; }
 .w-icon {
   width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
   font-size: 12px; color: #fff; flex: none; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset;
@@ -458,3 +460,83 @@ kbd {
   #btnNew, #btnSong { padding: 0 11px; }
   .vol { display: none; }
 }
+
+
+/* ---------- 아이콘 중심 UI ---------- */
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic.dim { color: var(--text3); }
+button .ic { pointer-events: none; }
+.round.sm { width: 28px; height: 28px; }
+.round.sm .ic { width: 15px; height: 15px; }
+.round.kf { background: rgba(255, 214, 10, 0.16); color: var(--yellow); border-color: rgba(255, 214, 10, 0.22); }
+.round.kf:hover:not(:disabled) { background: rgba(255, 214, 10, 0.28); }
+.round.danger { color: #ff6482; }
+.round.danger:hover:not(:disabled) { background: rgba(255, 55, 95, 0.2); }
+button.play .ic { width: 20px; height: 20px; }
+.pill .ic { width: 16px; height: 16px; }
+.w-head .round.sm { background: rgba(10, 132, 255, 0.18); color: #6cb6ff; }
+.w-head .round.sm:hover:not(:disabled) { background: rgba(10, 132, 255, 0.3); }
+
+/* 아이콘 붙은 입력칸 */
+.ifield {
+  display: flex; align-items: center; gap: 7px; min-width: 0; height: 36px; padding: 0 10px;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px;
+  color: var(--text2); transition: border-color .15s, background .15s; cursor: text;
+}
+.ifield:hover { background: rgba(255, 255, 255, 0.1); }
+.ifield:focus-within { border-color: rgba(10, 132, 255, 0.8); background: rgba(10, 132, 255, 0.08); color: #6cb6ff; }
+.ifield .ic { width: 16px; height: 16px; }
+.ifield .pre { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.ifield input { flex: 1; width: 100%; min-width: 0; background: none; border: none; padding: 0; height: 100%; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ifield input:focus { background: none; outline: none; }
+.ifield input:hover { background: none; }
+
+.irow { display: flex; align-items: center; gap: 10px; }
+.irow .ic.lead { color: var(--text3); }
+.irow .seg { flex: 1; }
+.seg button .ic { width: 17px; height: 17px; }
+
+/* 아이콘 토글 */
+.togs { display: flex; gap: 6px; }
+.tog {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border-radius: 11px; flex: none;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.06); color: var(--text3); cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tog input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.tog:hover { background: rgba(255, 255, 255, 0.11); color: var(--text2); }
+.tog:has(input:checked) { background: rgba(10, 132, 255, 0.24); border-color: rgba(10, 132, 255, 0.55); color: #fff; }
+.tog:has(input:focus-visible) { outline: 2px solid rgba(10, 132, 255, 0.7); outline-offset: 2px; }
+.tog .ic { width: 19px; height: 19px; }
+
+.row-beat { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+.row-range { display: flex; align-items: center; gap: 8px; }
+.row-range .ifield { flex: 1; }
+.gap-top { margin-top: 14px; }
+.center { text-align: center; }
+
+/* 댄서 목록: 번호가 들어간 색 동그라미 */
+.dancer-row .swatch { font: 800 11px/1 var(--font); color: rgba(20, 20, 40, 0.82); display: inline-flex; align-items: center; justify-content: center; }
+.dancer-row .swatch::after { display: none; }
+.dancer-row button.del .ic { width: 13px; height: 13px; }
+
+/* 키프레임 위젯 */
+.kf-row { display: flex; align-items: center; gap: 6px; }
+.kf-row .ifield { flex: 1; }
+.kf-row .ifield input { font-family: var(--mono); font-size: 15px; }
+.kf-row .unit { font-size: 12px; color: var(--text3); }
+
+/* 모달 */
+.title-input { width: 100%; margin-top: 14px; height: 42px; font-size: 16px; font-weight: 700; }
+.modal .row3 { margin-top: 10px; }
+.cf-msg { font-size: 15px; font-weight: 600; margin: 4px 2px 0 !important; color: var(--text); }
+.drop-inner b { font-size: 14px; }
+.row-inline { margin-top: 16px; }
+.row-inline .ifield { width: 110px; }
+.cp-foot .round.sm { background: rgba(255, 255, 255, 0.1); }
+.cp-custom { padding: 4px; }
+.cp-rainbow { width: 22px; height: 22px; }
+
+/* 숫자칸 스핀 버튼 숨김 (키보드 ↑↓ / 직접 입력) */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

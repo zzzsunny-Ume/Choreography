@@ -10,6 +10,48 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- 아이콘 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6"/><path d="M17 8.5l3.5 3.5-3.5 3.5-3.5-3.5z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M14 6l6 6-6 6"/><path d="M7 8.5l3.5 3.5L7 15.5 3.5 12z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L9 3.94a1 1 0 0 0-1.5.86z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-kf" viewBox="0 0 24 24"><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/></symbol>
+    <symbol id="i-kfadd" viewBox="0 0 24 24"><path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.6 1.6 0 0 0 8.6 21h6.8a1.6 1.6 0 0 0 1.6-1.5L18 7M9 7V4.5h6V7"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" stroke-dasharray="2.2 2.6"/></symbol>
+    <symbol id="i-name" viewBox="0 0 24 24"><text x="12" y="16.8" text-anchor="middle" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif" fill="currentColor" stroke="none">Aa</text></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4h4.5v7.5a2.5 2.5 0 0 0 5 0V4H19v7.5a7 7 0 0 1-14 0z"/><path d="M5 8h4.5M14.5 8H19"/></symbol>
+    <symbol id="i-cols" viewBox="0 0 24 24"><path d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/></symbol>
+    <symbol id="i-rows" viewBox="0 0 24 24"><path d="M12 3.5v17M8 7.5l4-4 4 4M8 16.5l4 4 4-4"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16.5 14.2A5 5 0 0 1 21.5 19"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 12h17M12 3.5v17"/></symbol>
+    <symbol id="i-ease" viewBox="0 0 24 24"><path d="M3.5 19C12 19 12 5 20.5 5"/></symbol>
+    <symbol id="i-linear" viewBox="0 0 24 24"><path d="M3.5 19L20.5 5"/></symbol>
+    <symbol id="i-metro" viewBox="0 0 24 24"><path d="M6.5 20.5l3.2-16h4.6l3.2 16z"/><path d="M12 15l5-7.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-overlay" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9h17M7 6.8h4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M14 7l5 5-5 5"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></symbol>
+  </defs>
+</svg>
+
 <!-- 배경 (블러된 컬러 블롭) -->
 <div class="wallpaper" aria-hidden="true">
   <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
@@ -26,18 +68,17 @@
       </div>
     </div>
     <div class="tb-group">
-      <button id="btnNew" class="pill">＋ 포메이션 만들기</button>
-      <button id="btnSong" class="pill">♪ 노래 선택</button>
+      <button id="btnNew" class="round" title="새 포메이션"><svg class="ic"><use href="#i-plus"/></svg></button>
+      <button id="btnSong" class="round" title="노래 선택"><svg class="ic"><use href="#i-music"/></svg></button>
       <div class="pill-group">
-        <button id="btnUndo" class="round" title="되돌리기 (Ctrl+Z)">↶</button>
-        <button id="btnRedo" class="round" title="다시 실행 (Ctrl+Shift+Z)">↷</button>
+        <button id="btnUndo" class="round" title="되돌리기 (Ctrl+Z)"><svg class="ic"><use href="#i-undo"/></svg></button>
+        <button id="btnRedo" class="round" title="다시 실행 (Ctrl+Shift+Z)"><svg class="ic"><use href="#i-redo"/></svg></button>
       </div>
       <div class="pill-group">
-        <button id="btnSave" class="pill ghost" title="프로젝트를 .json 파일로 저장 (Ctrl+S)">저장</button>
-        <button id="btnLoad" class="pill ghost" title=".json 프로젝트 불러오기">불러오기</button>
-        <button id="btnHelp" class="round" title="단축키">?</button>
+        <button id="btnSave" class="round" title="저장 (Ctrl+S)"><svg class="ic"><use href="#i-save"/></svg></button>
+        <button id="btnLoad" class="round" title="불러오기"><svg class="ic"><use href="#i-open"/></svg></button>
       </div>
-      <button id="btnExport" class="pill primary">● 동영상 렌더링</button>
+      <button id="btnExport" class="pill primary" title="동영상 렌더링"><svg class="ic"><use href="#i-film"/></svg>렌더링</button>
     </div>
   </header>
 
@@ -46,68 +87,69 @@
     <aside class="side">
       <section class="widget">
         <div class="w-head">
-          <span class="w-icon i-dancer">●</span>
+          <span class="w-icon i-dancer"><svg class="ic"><use href="#i-people"/></svg></span>
           <h3>댄서</h3>
           <span id="dancerCount" class="w-badge"></span>
+          <button id="btnAddDancer" class="round sm" title="댄서 추가"><svg class="ic"><use href="#i-plus"/></svg></button>
         </div>
         <div id="dancerList" class="dancer-list"></div>
-        <button id="btnAddDancer" class="pill wide soft">＋ 댄서 추가</button>
       </section>
 
       <section class="widget">
         <div class="w-head">
-          <span class="w-icon i-kf">◆</span>
+          <span class="w-icon i-kf"><svg class="ic"><use href="#i-kf"/></svg></span>
           <h3>키프레임</h3>
+          <span id="kfCount" class="w-badge"></span>
         </div>
         <div id="kfInfo"></div>
       </section>
 
       <section class="widget">
         <div class="w-head">
-          <span class="w-icon i-stage">▦</span>
+          <span class="w-icon i-stage"><svg class="ic"><use href="#i-grid"/></svg></span>
           <h3>무대</h3>
         </div>
         <div class="row2">
-          <label class="field"><span>가로 칸</span><input id="inCols" type="number" min="1" max="40"></label>
-          <label class="field"><span>세로 칸</span><input id="inRows" type="number" min="1" max="40"></label>
+          <label class="ifield" title="가로 칸"><svg class="ic"><use href="#i-cols"/></svg><input id="inCols" type="number" min="1" max="40"></label>
+          <label class="ifield" title="세로 칸"><svg class="ic"><use href="#i-rows"/></svg><input id="inRows" type="number" min="1" max="40"></label>
         </div>
-        <div class="field-label">위치 스냅</div>
-        <select id="inSnap" class="seg-src">
-          <option value="1">1칸</option>
-          <option value="0.5">0.5칸</option>
-          <option value="0.25">0.25칸</option>
-          <option value="0">자유</option>
-        </select>
-        <div class="field-label">이동 방식</div>
-        <select id="inEasing" class="seg-src">
-          <option value="smooth">부드럽게</option>
-          <option value="linear">일정한 속도</option>
-        </select>
-        <div class="switch-list">
-          <label class="switch-row"><span>다음 동선 미리 보기</span><input id="inPaths" type="checkbox" class="switch"></label>
-          <label class="switch-row"><span>이름 표시</span><input id="inNames" type="checkbox" class="switch"></label>
+        <div class="irow" title="위치 스냅">
+          <svg class="ic lead"><use href="#i-magnet"/></svg>
+          <select id="inSnap" class="seg-src">
+            <option value="1">1</option>
+            <option value="0.5">½</option>
+            <option value="0.25">¼</option>
+            <option value="0" data-icon="i-x" title="스냅 끔">자유</option>
+          </select>
+        </div>
+        <div class="irow" title="이동 방식">
+          <svg class="ic lead"><use href="#i-route"/></svg>
+          <select id="inEasing" class="seg-src">
+            <option value="smooth" data-icon="i-ease" title="부드럽게">부드럽게</option>
+            <option value="linear" data-icon="i-linear" title="일정한 속도">일정하게</option>
+          </select>
+        </div>
+        <div class="togs">
+          <label class="tog" title="다음 동선 보기"><input id="inPaths" type="checkbox"><svg class="ic"><use href="#i-route"/></svg></label>
+          <label class="tog" title="이름 표시"><input id="inNames" type="checkbox"><svg class="ic"><use href="#i-name"/></svg></label>
         </div>
       </section>
 
       <section class="widget">
         <div class="w-head">
-          <span class="w-icon i-beat">♩</span>
+          <span class="w-icon i-beat"><svg class="ic"><use href="#i-metro"/></svg></span>
           <h3>박자</h3>
-          <span class="w-badge muted">선택</span>
         </div>
-        <div class="row2">
-          <label class="field"><span>BPM</span><input id="inBpm" type="number" min="0" max="400" step="0.1" placeholder="없음"></label>
-          <label class="field"><span>첫 박 (초)</span><input id="inBeatOffset" type="number" min="0" step="0.01"></label>
-        </div>
-        <div class="switch-list">
-          <label class="switch-row"><span>박자에 맞춰 스냅</span><input id="inBeatSnap" type="checkbox" class="switch"></label>
+        <div class="row-beat">
+          <label class="ifield" title="BPM"><span class="pre">BPM</span><input id="inBpm" type="number" min="0" max="400" step="0.1" placeholder="—"></label>
+          <label class="ifield" title="첫 박 (초)"><svg class="ic"><use href="#i-clock"/></svg><input id="inBeatOffset" type="number" min="0" step="0.01"></label>
+          <label class="tog" title="박자에 맞춰 스냅"><input id="inBeatSnap" type="checkbox"><svg class="ic"><use href="#i-magnet"/></svg></label>
         </div>
       </section>
     </aside>
 
     <section class="stage-wrap glass">
       <canvas id="stage"></canvas>
-      <div id="stageHint" class="stage-hint"></div>
     </section>
   </main>
 
@@ -119,22 +161,22 @@
       </div>
     </div>
     <div class="tp-mid">
-      <button id="btnToStart" class="round" title="처음으로 (Home)">⏮</button>
-      <button id="btnPrevKf" class="round" title="이전 키프레임 ([)">◂◆</button>
-      <button id="btnPlay" class="play" title="재생/정지 (Space)">▶</button>
-      <button id="btnNextKf" class="round" title="다음 키프레임 (])">◆▸</button>
+      <button id="btnToStart" class="round" title="처음으로 (Home)"><svg class="ic"><use href="#i-start"/></svg></button>
+      <button id="btnPrevKf" class="round" title="이전 키프레임 ([)"><svg class="ic"><use href="#i-prev"/></svg></button>
+      <button id="btnPlay" class="play" title="재생 / 정지 (Space)"><svg class="ic"><use href="#i-play"/></svg></button>
+      <button id="btnNextKf" class="round" title="다음 키프레임 (])"><svg class="ic"><use href="#i-next"/></svg></button>
       <span class="tp-sep"></span>
-      <button id="btnAddKf" class="pill kf" title="현재 시간에 현재 포메이션을 키프레임으로 저장 (K)">◆ 키프레임</button>
-      <button id="btnCopy" class="pill ghost" title="현재 포메이션 복사 (Ctrl+C)">복사</button>
-      <button id="btnPaste" class="pill ghost" title="복사한 포메이션을 현재 시간에 붙여넣기 (Ctrl+V)">붙여넣기</button>
+      <button id="btnAddKf" class="round kf" title="키프레임 추가 (K)"><svg class="ic"><use href="#i-kfadd"/></svg></button>
+      <button id="btnCopy" class="round" title="포메이션 복사 (Ctrl+C)"><svg class="ic"><use href="#i-copy"/></svg></button>
+      <button id="btnPaste" class="round" title="포메이션 붙여넣기 (Ctrl+V)"><svg class="ic"><use href="#i-paste"/></svg></button>
     </div>
     <div class="tp-right">
       <div class="pill-group">
-        <button id="btnZoomOut" class="round" title="축소">－</button>
-        <button id="btnZoomFit" class="pill ghost" title="전체 보기">전체</button>
-        <button id="btnZoomIn" class="round" title="확대">＋</button>
+        <button id="btnZoomOut" class="round" title="축소"><svg class="ic"><use href="#i-minus"/></svg></button>
+        <button id="btnZoomFit" class="round" title="전체 보기"><svg class="ic"><use href="#i-fit"/></svg></button>
+        <button id="btnZoomIn" class="round" title="확대"><svg class="ic"><use href="#i-plus"/></svg></button>
       </div>
-      <label class="vol" title="볼륨"><span>🔈</span><input id="inVolume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+      <label class="vol" title="볼륨"><svg class="ic"><use href="#i-vol"/></svg><input id="inVolume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
     </div>
   </section>
 
@@ -142,8 +184,8 @@
   <section class="timeline glass">
     <div class="track-labels">
       <div class="lbl ruler-lbl"></div>
-      <div class="lbl form-lbl"><span class="chip chip-kf">포메이션</span></div>
-      <div class="lbl audio-lbl"><span class="chip chip-audio">음악</span></div>
+      <div class="lbl form-lbl" title="포메이션"><span class="chip chip-kf"><svg class="ic"><use href="#i-kf"/></svg></span></div>
+      <div class="lbl audio-lbl" title="음악"><span class="chip chip-audio"><svg class="ic"><use href="#i-music"/></svg></span></div>
       <div class="lbl scroll-lbl"></div>
     </div>
     <div class="tl-canvas-wrap"><canvas id="timeline"></canvas></div>
@@ -155,10 +197,9 @@
   <div class="welcome">
     <div class="w-tile"><span></span></div>
     <h1>동선 편집기</h1>
-    <p>음악에 맞춰 무대 위 동선을 짜고,<br>동영상으로 렌더링하세요.</p>
     <div class="w-actions">
-      <button id="wNew" class="pill primary big">포메이션 만들기</button>
-      <button id="wLoad" class="pill big">프로젝트 불러오기</button>
+      <button id="wNew" class="pill primary big"><svg class="ic"><use href="#i-plus"/></svg>새로 만들기</button>
+      <button id="wLoad" class="pill big"><svg class="ic"><use href="#i-open"/></svg>불러오기</button>
     </div>
   </div>
 </div>
@@ -166,13 +207,12 @@
 <!-- 포메이션 만들기 -->
 <div id="createModal" class="overlay hidden">
   <div class="modal">
-    <h2>포메이션 만들기</h2>
-    <p class="muted">무대를 몇 칸의 격자로 나눌지 정하세요. 격자의 교차점이 좌표가 됩니다.</p>
-    <label class="field"><span>제목</span><input id="cName" type="text" value="새 안무"></label>
+    <h2>새 포메이션</h2>
+    <input id="cName" class="title-input" type="text" value="새 안무" placeholder="제목">
     <div class="row3">
-      <label class="field"><span>가로 칸</span><input id="cCols" type="number" min="1" max="40" value="8"></label>
-      <label class="field"><span>세로 칸</span><input id="cRows" type="number" min="1" max="40" value="6"></label>
-      <label class="field"><span>댄서 수</span><input id="cCount" type="number" min="1" max="40" value="5"></label>
+      <label class="ifield" title="가로 칸"><svg class="ic"><use href="#i-cols"/></svg><input id="cCols" type="number" min="1" max="40" value="8"></label>
+      <label class="ifield" title="세로 칸"><svg class="ic"><use href="#i-rows"/></svg><input id="cRows" type="number" min="1" max="40" value="6"></label>
+      <label class="ifield" title="댄서 수"><svg class="ic"><use href="#i-people"/></svg><input id="cCount" type="number" min="1" max="40" value="5"></label>
     </div>
     <canvas id="cPreview" class="c-preview"></canvas>
     <div class="modal-actions">
@@ -185,21 +225,19 @@
 <!-- 노래 선택 -->
 <div id="songModal" class="overlay hidden">
   <div class="modal">
-    <h2>노래 선택</h2>
-    <label id="dropZone" class="drop">
+    <h2>노래</h2>
+    <label id="dropZone" class="drop" title="mp3 · wav · m4a · ogg · flac">
       <input id="songFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac">
       <div class="drop-inner">
-        <div class="drop-icon">♪</div>
-        <div><b>음악 파일을 선택</b>하거나 여기로 끌어다 놓으세요</div>
-        <div class="muted small">mp3 · wav · m4a · ogg · flac</div>
+        <div class="drop-icon"><svg class="ic"><use href="#i-music"/></svg></div>
+        <b>파일 선택</b>
       </div>
     </label>
     <div id="songStatus" class="muted small"></div>
-    <div class="or"><span>또는</span></div>
     <div class="row-inline">
-      <span>노래 없이 시작 · 길이</span>
-      <input id="silentDur" type="number" min="5" max="1800" value="60" style="width:80px"> 초
-      <button id="btnSilent" class="pill">시작</button>
+      <span>노래 없이</span>
+      <label class="ifield" title="길이 (초)"><svg class="ic"><use href="#i-clock"/></svg><input id="silentDur" type="number" min="5" max="1800" value="60"></label>
+      <button id="btnSilent" class="round" title="시작"><svg class="ic"><use href="#i-arrow"/></svg></button>
     </div>
     <div class="modal-actions">
       <button class="pill ghost" data-close>닫기</button>
@@ -210,54 +248,50 @@
 <!-- 동영상 렌더링 -->
 <div id="exportModal" class="overlay hidden">
   <div class="modal wide-modal">
-    <h2>동영상 렌더링</h2>
+    <h2>렌더링</h2>
     <div id="exportSetup">
-      <div class="row2">
-        <label class="field"><span>해상도</span>
-          <select id="eRes">
-            <option value="1920x1080">1920 × 1080 (가로 16:9)</option>
-            <option value="1280x720" selected>1280 × 720 (가로 16:9)</option>
-            <option value="1080x1080">1080 × 1080 (정사각형)</option>
-            <option value="1080x1920">1080 × 1920 (세로 9:16)</option>
-          </select>
-        </label>
-        <label class="field"><span>프레임</span>
-          <select id="eFps">
-            <option value="30" selected>30 fps</option>
-            <option value="60">60 fps</option>
-            <option value="24">24 fps</option>
-          </select>
-        </label>
+      <div class="row2 gap-top">
+        <select id="eRes" title="해상도">
+          <option value="1920x1080">1920 × 1080</option>
+          <option value="1280x720" selected>1280 × 720</option>
+          <option value="1080x1080">1080 × 1080</option>
+          <option value="1080x1920">1080 × 1920</option>
+        </select>
+        <select id="eFps" title="프레임">
+          <option value="30" selected>30 fps</option>
+          <option value="60">60 fps</option>
+          <option value="24">24 fps</option>
+        </select>
       </div>
-      <div class="row2">
-        <label class="field"><span>시작 (초)</span><input id="eStart" type="number" min="0" step="0.1"></label>
-        <label class="field"><span>끝 (초)</span><input id="eEnd" type="number" min="0" step="0.1"></label>
+      <div class="row-range gap-top">
+        <label class="ifield" title="시작 (초)"><svg class="ic"><use href="#i-clock"/></svg><input id="eStart" type="number" min="0" step="0.1"></label>
+        <svg class="ic dim"><use href="#i-arrow"/></svg>
+        <label class="ifield" title="끝 (초)"><svg class="ic"><use href="#i-clock"/></svg><input id="eEnd" type="number" min="0" step="0.1"></label>
       </div>
-      <div class="switch-list boxed">
-        <label class="switch-row"><span>다음 동선 표시</span><input id="ePaths" type="checkbox" class="switch" checked></label>
-        <label class="switch-row"><span>이름 표시</span><input id="eNames" type="checkbox" class="switch" checked></label>
-        <label class="switch-row"><span>제목 · 시간 표시</span><input id="eOverlay" type="checkbox" class="switch" checked></label>
+      <div class="togs gap-top">
+        <label class="tog" title="다음 동선 표시"><input id="ePaths" type="checkbox" checked><svg class="ic"><use href="#i-route"/></svg></label>
+        <label class="tog" title="이름 표시"><input id="eNames" type="checkbox" checked><svg class="ic"><use href="#i-name"/></svg></label>
+        <label class="tog" title="제목 · 시간 표시"><input id="eOverlay" type="checkbox" checked><svg class="ic"><use href="#i-overlay"/></svg></label>
       </div>
-      <p class="muted small note">렌더링은 실제 재생 속도로 진행됩니다(곡 길이만큼 걸림). 렌더링 중에는 이 탭을 화면에 띄워 두세요.</p>
       <div class="modal-actions">
         <button class="pill ghost" data-close>닫기</button>
-        <button id="eStartBtn" class="pill primary">렌더링 시작</button>
+        <button id="eStartBtn" class="pill primary"><svg class="ic"><use href="#i-film"/></svg>시작</button>
       </div>
     </div>
     <div id="exportRun" class="hidden">
       <div id="exportPreview" class="export-preview"></div>
       <div class="progress"><div id="eBar" class="bar"></div></div>
-      <div id="eStatus" class="muted small"></div>
+      <div id="eStatus" class="muted small center"></div>
       <div class="modal-actions">
         <button id="eCancel" class="pill">취소</button>
       </div>
     </div>
     <div id="exportDone" class="hidden">
       <video id="eVideo" controls class="export-video"></video>
-      <div id="eInfo" class="muted small"></div>
+      <div id="eInfo" class="muted small center"></div>
       <div class="modal-actions">
-        <button id="eAgain" class="pill ghost">다시 렌더링</button>
-        <a id="eDownload" class="pill primary btn" download>다운로드</a>
+        <button id="eAgain" class="round" title="다시 렌더링"><svg class="ic"><use href="#i-retry"/></svg></button>
+        <a id="eDownload" class="pill primary btn" download><svg class="ic"><use href="#i-save"/></svg>다운로드</a>
       </div>
     </div>
   </div>
@@ -266,38 +300,10 @@
 <!-- 확인 -->
 <div id="confirmModal" class="overlay hidden">
   <div class="modal small-modal">
-    <h2>확인</h2>
-    <p id="cfMsg"></p>
+    <p id="cfMsg" class="cf-msg"></p>
     <div class="modal-actions">
       <button id="cfCancel" class="pill ghost">취소</button>
       <button id="cfOk" class="pill danger-fill">확인</button>
-    </div>
-  </div>
-</div>
-
-<!-- 단축키 -->
-<div id="helpModal" class="overlay hidden">
-  <div class="modal">
-    <h2>단축키 · 사용법</h2>
-    <ul class="help-list">
-      <li><span><kbd>Space</kbd></span><span>재생 / 정지</span></li>
-      <li><span><kbd>K</kbd></span><span>현재 시간에 키프레임</span></li>
-      <li><span><kbd>[</kbd> <kbd>]</kbd></span><span>이전 / 다음 키프레임</span></li>
-      <li><span><kbd>Del</kbd></span><span>선택한 키프레임 삭제</span></li>
-      <li><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>무대를 클릭한 뒤: 선택 댄서 이동 · 타임라인을 클릭한 뒤: 시간 이동</span></li>
-      <li><span><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></span><span>포메이션 복사 / 붙여넣기</span></li>
-      <li><span><kbd>Ctrl</kbd>+<kbd>A</kbd></span><span>모든 댄서 선택</span></li>
-      <li><span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>되돌리기 (<kbd>Shift</kbd> 함께: 다시 실행)</span></li>
-      <li><span>휠</span><span>타임라인 확대 / 축소</span></li>
-      <li><span><kbd>Shift</kbd>+휠</span><span>타임라인 좌우 이동</span></li>
-      <li><span>빨간 재생헤드</span><span>끌어서 원하는 순간 미리보기</span></li>
-      <li><span>◆ 드래그</span><span>키프레임 시간 옮기기 · 빈 곳 더블클릭: 추가</span></li>
-      <li><span>댄서 더블클릭</span><span>이름 바꾸기</span></li>
-      <li><span>댄서 우클릭</span><span>색상 바꾸기 (목록의 동그라미를 눌러도 돼요)</span></li>
-      <li><span>드래그 중 <kbd>Alt</kbd></span><span>스냅 끄기</span></li>
-    </ul>
-    <div class="modal-actions">
-      <button class="pill primary" data-close>확인</button>
     </div>
   </div>
 </div>
@@ -307,14 +313,13 @@
 
 <!-- 댄서 색상 팝오버 -->
 <div id="colorPop" class="color-pop hidden" role="dialog" aria-label="댄서 색상">
-  <div class="cp-head"><span id="cpTitle">색상</span></div>
   <div id="cpGrid" class="cp-grid"></div>
   <div class="cp-foot">
-    <label class="cp-custom" title="원하는 색을 직접 고르기">
-      <span class="cp-rainbow"></span> 직접 선택
+    <label class="cp-custom" title="직접 선택">
+      <span class="cp-rainbow"></span>
       <input id="cpCustom" type="color">
     </label>
-    <button id="cpReset" class="pill sm ghost" title="모든 댄서를 기본 팔레트 색으로">모두 기본 색으로</button>
+    <button id="cpReset" class="round sm" title="모두 기본 색으로"><svg class="ic"><use href="#i-retry"/></svg></button>
   </div>
 </div>
 

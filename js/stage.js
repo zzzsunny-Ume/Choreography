@@ -153,7 +153,7 @@ function drawStage(ctx, L, o) {
   ctx.textBaseline = 'middle';
   const afs = U.clamp(fs, 10 * s, 13 * s);
   ctx.font = `700 ${afs}px ${CANVAS_FONT}`;
-  const alabel = '객석  AUDIENCE';
+  const alabel = '객석';
   const aw = ctx.measureText(alabel).width + 22 * s;
   const ay = oy + sh + 10 * s + afs;
   ctx.fillStyle = 'rgba(100,210,255,0.14)';
@@ -458,7 +458,7 @@ const Stage = {
       this.L = null;
       return;
     }
-    const L = computeStageLayout(W, H, p.cols, p.rows, { padTop: H < 420 ? 58 : 66, padBottom: 48, padX: Math.max(40, W * 0.04) });
+    const L = computeStageLayout(W, H, p.cols, p.rows, { padTop: 40, padBottom: 48, padX: Math.max(40, W * 0.04) });
     this.L = L;
     const positions = App.currentPositions();
     drawStage(ctx, L, {

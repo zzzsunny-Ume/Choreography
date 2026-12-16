@@ -112,24 +112,22 @@ const App = {
     if (!this.project) return;
     if (Player.playing) Player.pause();
     const existing = this.findKeyframeAt(Player.t);
-    if (existing) { this.selectKeyframe(existing.id); this.toast('이 위치에는 이미 키프레임이 있어요'); return; }
+    if (existing) { this.selectKeyframe(existing.id); return; }
     this.checkpoint();
     const kf = this.ensureKeyframeAt(Player.t);
     this.selectKeyframe(kf.id, false);
     this.changed(true);
-    this.toast(`키프레임 추가 · ${U.fmtTime(kf.t)}`);
   },
 
   deleteKeyframe(id) {
     const p = this.project;
     const idx = p.keyframes.findIndex(k => k.id === id);
     if (idx < 0) return;
-    if (p.keyframes.length <= 1) { this.toast('마지막 키프레임은 삭제할 수 없어요'); return; }
+    if (p.keyframes.length <= 1) { this.toast('마지막 키프레임'); return; }
     this.checkpoint();
     p.keyframes.splice(idx, 1);
     if (this.selectedKfId === id) this.selectedKfId = null;
     this.changed(true);
-    this.toast('키프레임을 삭제했어요 · Ctrl+Z로 되돌리기');
   },
 
   selectKeyframe(id, rerender = true) {
@@ -147,18 +145,17 @@ const App = {
   copyFormation() {
     if (!this.project) return;
     this.clipboard = clonePos(this.currentPositions());
-    this.toast('현재 포메이션을 복사했어요');
+    this.toast('복사됨');
   },
 
   pasteFormation() {
-    if (!this.project || !this.clipboard) { this.toast('복사한 포메이션이 없어요'); return; }
+    if (!this.project || !this.clipboard) { this.toast('복사한 포메이션 없음'); return; }
     if (Player.playing) Player.pause();
     this.checkpoint();
     const kf = this.ensureKeyframeAt(Player.t);
     for (const d of this.project.dancers) if (this.clipboard[d.id]) kf.pos[d.id] = this.clipboard[d.id].slice();
     this.selectKeyframe(kf.id, false);
     this.changed(true);
-    this.toast(`포메이션 붙여넣기 · ${U.fmtTime(kf.t)}`);
   },
 
   nudgeSelected(dx, dy) {
@@ -193,13 +190,12 @@ const App = {
 
   removeDancer(id) {
     const p = this.project;
-    if (p.dancers.length <= 1) { this.toast('댄서는 최소 1명 필요해요'); return; }
+    if (p.dancers.length <= 1) { this.toast('최소 1명'); return; }
     this.checkpoint();
     p.dancers = p.dancers.filter(d => d.id !== id);
     for (const k of p.keyframes) delete k.pos[id];
     Stage.selected.delete(id);
     this.changed(true);
-    this.toast('댄서를 삭제했어요 · Ctrl+Z로 되돌리기');
   },
 
   focusDancerName(id) {
@@ -219,7 +215,6 @@ const App = {
     this._colorIds = ids;
     this._colorCheckpointed = false;
     const d = p.dancers.find(q => q.id === id);
-    $('cpTitle').textContent = ids.length > 1 ? `색상 · ${ids.length}명` : `색상 · ${d ? d.name : ''}`;
     const grid = $('cpGrid');
     grid.innerHTML = '';
     for (const c of PALETTE) {
@@ -269,7 +264,6 @@ const App = {
     p.dancers.forEach((d, i) => { d.color = PALETTE[i % PALETTE.length]; });
     this.closeColorPop();
     this.changed(true);
-    this.toast('모든 댄서를 기본 색으로 바꿨어요 · Ctrl+Z로 되돌리기');
   },
 
   /** 확인 창 (Promise<boolean>) */
@@ -352,7 +346,7 @@ const App = {
 
   async loadAudioFile(file, { persist = true } = {}) {
     const status = $('songStatus');
-    status.textContent = `"${file.name}" 불러오는 중…`;
+    status.textContent = '…';
     try {
       const ab = await file.arrayBuffer();
       const buf = await decodeAudio(Player.ctx(), ab);
@@ -370,7 +364,7 @@ const App = {
       return true;
     } catch (err) {
       console.error(err);
-      status.textContent = '이 파일은 재생할 수 없는 형식이에요. 다른 파일을 선택해 주세요.';
+      status.textContent = '⚠︎ 재생할 수 없는 파일';
       return false;
     }
   },
@@ -399,7 +393,7 @@ const App = {
           await this.loadAudioFile(new File([rec.blob], rec.name, { type: rec.blob.type }), { persist: false });
         } else {
           this.project.audioName = saved.audioName;
-          this.toast(`노래 "${saved.audioName}"를 다시 선택해 주세요`);
+          this.toast(`♪ ${saved.audioName} 다시 선택`);
         }
       } catch (_) {}
     }
@@ -422,13 +416,12 @@ const App = {
         if (data.audioName) {
           this.project.audioName = data.audioName;
           this.openModal('songModal');
-          $('songStatus').textContent = `이 프로젝트의 노래: "${data.audioName}" — 같은 파일을 선택해 주세요.`;
+          $('songStatus').textContent = `♪ ${data.audioName}`;
         }
       }
-      this.toast('프로젝트를 불러왔어요');
     } catch (err) {
       console.error(err);
-      this.toast('프로젝트 파일을 읽을 수 없어요');
+      this.toast('읽을 수 없는 파일');
     }
   },
 
@@ -491,7 +484,7 @@ const App = {
 
   onPlayState() {
     const b = $('btnPlay');
-    b.textContent = Player.playing ? '❚❚' : '▶';
+    b.innerHTML = `<svg class="ic"><use href="#${Player.playing ? 'i-pause' : 'i-play'}"/></svg>`;
     b.classList.toggle('on', Player.playing);
   },
 
@@ -504,7 +497,9 @@ const App = {
       for (const opt of sel.options) {
         const b = document.createElement('button');
         b.type = 'button';
-        b.textContent = opt.textContent;
+        if (opt.dataset.icon) b.innerHTML = `<svg class="ic"><use href="#${opt.dataset.icon}"/></svg>`;
+        else b.textContent = opt.textContent;
+        b.title = opt.title || opt.textContent;
         b.dataset.value = opt.value;
         b.onclick = () => {
           if (sel.value === opt.value) return;
@@ -541,12 +536,6 @@ const App = {
     $('timeDisplay').innerHTML = `${U.fmtTime(t)}<span class="dim"> / ${U.fmtTime(this.duration())}</span>`;
     // 재생 중 좌표 표시는 가볍게 갱신
     if (Math.abs(t - this._lastCoordT) > 0.05 || !Player.playing) { this._lastCoordT = t; this.renderDancerCoords(); }
-    const kf = this.project ? this.findKeyframeAt(t) : null;
-    const hint = $('stageHint');
-    if (!this.project) hint.textContent = '';
-    else if (Player.playing) hint.textContent = '';
-    else if (kf) hint.innerHTML = `<b>◆ 키프레임 ${U.fmtTime(kf.t)}</b> · 동그라미를 드래그해 위치를 수정하세요`;
-    else hint.innerHTML = `${U.fmtTime(t)} · 동그라미를 옮기면 이 시간에 키프레임이 생겨요`;
   },
 
   refreshUI() {
@@ -557,7 +546,8 @@ const App = {
     }
     $('projectName').textContent = has ? p.name : '동선 편집기';
     document.title = has ? `${p.name} · 동선 편집기` : '동선 편집기';
-    $('songName').textContent = this.audioName ? `♪ ${this.audioName}` : (has && p.audioName ? `♪ ${p.audioName} (다시 선택 필요)` : '');
+    $('songName').textContent = this.audioName ? `♪ ${this.audioName}` : (has && p.audioName ? `♪ ${p.audioName} ⚠︎` : '');
+    $('kfCount').textContent = has ? p.keyframes.length : '';
     if (has) {
       setVal('inCols', p.cols); setVal('inRows', p.rows);
       setVal('inSnap', String(p.snap)); setVal('inEasing', p.easing);
@@ -581,7 +571,7 @@ const App = {
     const list = $('dancerList');
     const p = this.project;
     if (!p) { list.innerHTML = ''; $('dancerCount').textContent = ''; return; }
-    $('dancerCount').textContent = `${p.dancers.length}명`;
+    $('dancerCount').textContent = p.dancers.length;
     // 입력 중이면 DOM 을 갈아엎지 않고 선택 표시만 갱신
     const focused = document.activeElement && list.contains(document.activeElement);
     const sameIds = [...list.children].map(el => el.dataset.id).join() === p.dancers.map(d => d.id).join();
@@ -595,11 +585,9 @@ const App = {
       row.className = 'dancer-row' + (Stage.selected.has(d.id) ? ' sel' : '');
       row.dataset.id = d.id;
       row.innerHTML = `
-        <button class="swatch" style="--c:${d.color}" title="색상 바꾸기"></button>
-        <span class="num">${i + 1}</span>
+        <button class="swatch" style="--c:${d.color}" title="색상">${i + 1}</button>
         <input type="text" class="name" maxlength="20">
-        <span class="coord"></span>
-        <button class="del" title="댄서 삭제">✕</button>`;
+        <button class="del" title="삭제"><svg class="ic"><use href="#i-x"/></svg></button>`;
       row.querySelector('.name').value = d.name;
       list.appendChild(row);
     });
@@ -624,20 +612,13 @@ const App = {
     const p = this.project;
     if (!p) { el.innerHTML = ''; return; }
     const kf = p.keyframes.find(k => k.id === this.selectedKfId);
-    const n = p.keyframes.length;
-    if (!kf) {
-      el.innerHTML = `<div class="kf-empty">총 <b>${n}개</b> · 타임라인의 ◆를 눌러 선택하세요.<br>
-        빨간 재생헤드를 원하는 초로 옮긴 뒤 무대의 동그라미를 끌면 그 시간에 키프레임이 생겨요.</div>`;
-      return;
-    }
-    const idx = p.keyframes.indexOf(kf) + 1;
-    const tt = U.fmtTime(kf.t);
+    $('kfCount').textContent = p.keyframes.length;
+    if (!kf) { el.innerHTML = ''; return; }
     el.innerHTML = `
-      <div class="kf-big"><span class="t">${tt}</span><span class="kf-badge">◆ ${idx} / ${n}</span></div>
-      <div class="kf-edit"><label>시간 <input id="kfTime" type="number" step="0.01" min="0" value="${kf.t.toFixed(2)}"> 초</label></div>
-      <div class="kf-btns">
-        <button id="kfGo" class="pill sm">여기로 이동</button>
-        <button id="kfDel" class="pill sm danger">삭제</button>
+      <div class="kf-row">
+        <label class="ifield" title="시간 (초)"><svg class="ic"><use href="#i-clock"/></svg><input id="kfTime" type="number" step="0.01" min="0" value="${kf.t.toFixed(2)}"><span class="unit">s</span></label>
+        <button id="kfGo" class="round" title="여기로 이동"><svg class="ic"><use href="#i-target"/></svg></button>
+        <button id="kfDel" class="round danger" title="삭제 (Del)"><svg class="ic"><use href="#i-trash"/></svg></button>
       </div>`;
     $('kfGo').onclick = () => { Player.seek(kf.t); };
     $('kfDel').onclick = () => this.deleteKeyframe(kf.id);
@@ -646,7 +627,7 @@ const App = {
       let t = parseFloat(inp.value);
       if (!isFinite(t)) { inp.value = kf.t.toFixed(2); return; }
       t = U.clamp(t, 0, this.duration());
-      if (p.keyframes.some(k => k !== kf && Math.abs(k.t - t) < 1 / 60)) { this.toast('그 시간에는 이미 키프레임이 있어요'); inp.value = kf.t.toFixed(2); return; }
+      if (p.keyframes.some(k => k !== kf && Math.abs(k.t - t) < 1 / 60)) { this.toast('이미 키프레임 있음'); inp.value = kf.t.toFixed(2); return; }
       this.checkpoint();
       kf.t = Math.round(t * 1000) / 1000;
       this.sortKeyframes();
@@ -691,7 +672,7 @@ const App = {
     const mime = Exporter.pickMime();
     $('eStartBtn').disabled = mime === null;
     this.openModal('exportModal');
-    if (mime === null) this.toast('이 브라우저는 동영상 녹화를 지원하지 않아요 (Chrome 권장)');
+    if (mime === null) this.toast('Chrome에서 렌더링하세요');
   },
 
   async startExport() {
@@ -699,11 +680,11 @@ const App = {
     const dur = this.duration();
     let start = U.clamp(parseFloat($('eStart').value) || 0, 0, dur);
     let end = U.clamp(parseFloat($('eEnd').value) || dur, 0, dur);
-    if (end - start < 0.5) { this.toast('구간이 너무 짧아요'); return; }
+    if (end - start < 0.5) { this.toast('구간이 너무 짧음'); return; }
     $('exportSetup').classList.add('hidden');
     $('exportRun').classList.remove('hidden');
     $('eBar').style.width = '0%';
-    $('eStatus').textContent = '렌더링 준비 중…';
+    $('eStatus').textContent = '0%';
     try {
       const res = await Exporter.run({
         width: w, height: h, fps: parseInt($('eFps').value), start, end,
@@ -711,7 +692,7 @@ const App = {
         previewParent: $('exportPreview'),
         onProgress: (f, t) => {
           $('eBar').style.width = (f * 100).toFixed(1) + '%';
-          $('eStatus').textContent = `렌더링 중… ${U.fmtTime(t, 1)} / ${U.fmtTime(end, 1)}  (${Math.round(f * 100)}%) — 탭을 닫거나 다른 탭으로 옮기지 마세요`;
+          $('eStatus').textContent = `${Math.round(f * 100)}%`;
         },
       });
       $('exportPreview').innerHTML = '';
@@ -728,13 +709,12 @@ const App = {
       const a = $('eDownload');
       a.href = url;
       a.download = `${U.safeFileName(this.project.name)}.${ext}`;
-      $('eInfo').textContent = `${w}×${h} · ${ext.toUpperCase()} · ${(res.blob.size / 1024 / 1024).toFixed(1)} MB`
-        + (ext === 'webm' ? ' · (webm 파일은 대부분의 플레이어/편집 앱에서 열리며, 필요하면 mp4로 변환해 사용하세요)' : '');
+      $('eInfo').textContent = `${ext.toUpperCase()} · ${(res.blob.size / 1024 / 1024).toFixed(1)} MB`;
       $('exportRun').classList.add('hidden');
       $('exportDone').classList.remove('hidden');
     } catch (err) {
       console.error(err);
-      $('eStatus').textContent = '렌더링 실패: ' + (err.message || err);
+      $('eStatus').textContent = '⚠︎ ' + (err.message || err);
     }
   },
 
@@ -751,14 +731,14 @@ const App = {
   bindUI() {
     // 상단
     $('btnNew').onclick = async () => {
-      if (this.hasWork() && !(await this.confirm('새 포메이션을 만들면 지금 작업이 사라져요. 먼저 "저장"으로 파일을 받아 두세요.', '새로 만들기'))) return;
+      if (this.hasWork() && !(await this.confirm('지금 작업이 사라져요.', '새로 만들기'))) return;
       this.openModal('createModal');
     };
     $('wNew').onclick = () => this.openModal('createModal');
     $('btnSong').onclick = () => this.openModal('songModal');
     $('btnSave').onclick = () => this.exportProjectFile();
     $('btnLoad').onclick = async () => {
-      if (this.hasWork() && !(await this.confirm('프로젝트를 불러오면 지금 작업이 사라져요. 계속할까요?', '불러오기'))) return;
+      if (this.hasWork() && !(await this.confirm('지금 작업이 사라져요.', '불러오기'))) return;
       $('projectFile').click();
     };
     $('wLoad').onclick = () => $('projectFile').click();
@@ -824,7 +804,7 @@ const App = {
     $('inBpm').onchange = e => setProp('bpm', Math.max(0, parseFloat(e.target.value) || 0));
     $('inBeatOffset').onchange = e => setProp('beatOffset', Math.max(0, parseFloat(e.target.value) || 0));
     $('inBeatSnap').onchange = e => {
-      if (e.target.checked && !(this.project.bpm > 0)) this.toast('BPM을 먼저 입력해 주세요');
+      if (e.target.checked && !(this.project.bpm > 0)) this.toast('BPM 입력 필요');
       setProp('beatSnap', e.target.checked);
     };
     // 체크박스 등에 남은 포커스가 Space 단축키를 가로채지 않도록
@@ -886,7 +866,6 @@ const App = {
     const paintVol = () => vol.style.setProperty('--v', (vol.value * 100) + '%');
     vol.oninput = () => { Player.setVolume(parseFloat(vol.value)); paintVol(); };
     paintVol();
-    $('btnHelp').onclick = () => this.openModal('helpModal');
 
     // 색상 팝오버
     $('cpCustom').addEventListener('input', e => this.applyColor(e.target.value, false));

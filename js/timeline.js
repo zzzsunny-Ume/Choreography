@@ -420,7 +420,8 @@ const Timeline = {
       ctx.fillStyle = 'rgba(235,235,245,0.38)';
       ctx.font = `500 12px ${CANVAS_FONT}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(App.audioBuffer ? '' : '노래 없음 — 상단의 "♪ 노래 선택"으로 음악을 추가하세요', 22, mid);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(TL.PAD, mid, Math.max(0, Math.min(W, this.t2x(App.duration())) - TL.PAD), 1);
       return;
     }
     const { levels, mono, sr, len, norm } = this.peaks;
@@ -486,7 +487,7 @@ const Timeline = {
       drawBar(this.t2x(0), items[0].x, false, true);
       for (let i = 0; i < kfs.length - 1; i++) {
         const mv = App.formationsDiffer(kfs[i], kfs[i + 1]);
-        drawBar(items[i].x, items[i + 1].x, mv, false, mv ? `이동 ${(kfs[i + 1].t - kfs[i].t).toFixed(2)}s` : '유지');
+        drawBar(items[i].x, items[i + 1].x, mv, false);
       }
       drawBar(items[items.length - 1].x, this.t2x(App.duration()), false, true);
     }
@@ -526,7 +527,7 @@ const Timeline = {
       ctx.fillStyle = 'rgba(235,235,245,0.38)';
       ctx.font = `500 12px ${CANVAS_FONT}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('키프레임 없음', 22, TL.FORM_Y + TL.FORM / 2);
+
     }
   },
 
