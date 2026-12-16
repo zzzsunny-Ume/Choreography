@@ -210,6 +210,68 @@ const App = {
     inp.focus(); inp.select();
   },
 
+  /* ---------- 댄서 색상 ---------- */
+  /** id 의 댄서 색을 고르는 팝오버. 그 댄서가 여러 명 선택에 포함돼 있으면 선택된 모두에 적용 */
+  openColorPop(id, x, y) {
+    const p = this.project;
+    if (!p) return;
+    const ids = Stage.selected.has(id) && Stage.selected.size > 1 ? [...Stage.selected] : [id];
+    this._colorIds = ids;
+    this._colorCheckpointed = false;
+    const d = p.dancers.find(q => q.id === id);
+    $('cpTitle').textContent = ids.length > 1 ? `색상 · ${ids.length}명` : `색상 · ${d ? d.name : ''}`;
+    const grid = $('cpGrid');
+    grid.innerHTML = '';
+    for (const c of PALETTE) {
+      const b = document.createElement('button');
+      b.style.setProperty('--c', c);
+      b.dataset.c = c;
+      b.title = c;
+      if (d && d.color.toLowerCase() === c) b.classList.add('on');
+      b.onclick = () => { this.applyColor(c, true); this.closeColorPop(); };
+      grid.appendChild(b);
+    }
+    $('cpCustom').value = d ? d.color : PALETTE[0];
+    const pop = $('colorPop');
+    pop.classList.remove('hidden');
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.left = U.clamp(x, 8, window.innerWidth - w - 8) + 'px';
+    pop.style.top = U.clamp(y, 8, window.innerHeight - h - 8) + 'px';
+  },
+
+  closeColorPop() {
+    $('colorPop').classList.add('hidden');
+    if (this._colorCheckpointed) this.save();
+    this._colorIds = null;
+  },
+
+  applyColor(color, persist) {
+    const p = this.project;
+    if (!p || !this._colorIds) return;
+    if (!this._colorCheckpointed) { this.checkpoint(); this._colorCheckpointed = true; }
+    for (const d of p.dancers) if (this._colorIds.includes(d.id)) d.color = color;
+    for (const b of $('cpGrid').children) b.classList.toggle('on', b.dataset.c === color.toLowerCase());
+    if (persist) this.changed(true);
+    else {
+      for (const el of $('dancerList').children) {
+        const dd = p.dancers.find(q => q.id === el.dataset.id);
+        const sw = el.querySelector('.swatch');
+        if (dd && sw) sw.style.setProperty('--c', dd.color);
+      }
+      this.requestRender();
+    }
+  },
+
+  resetColors() {
+    const p = this.project;
+    if (!p) return;
+    this.checkpoint();
+    p.dancers.forEach((d, i) => { d.color = PALETTE[i % PALETTE.length]; });
+    this.closeColorPop();
+    this.changed(true);
+    this.toast('모든 댄서를 기본 색으로 바꿨어요 · Ctrl+Z로 되돌리기');
+  },
+
   /** 확인 창 (Promise<boolean>) */
   confirm(msg, okLabel = '확인') {
     return new Promise(resolve => {
@@ -533,7 +595,7 @@ const App = {
       row.className = 'dancer-row' + (Stage.selected.has(d.id) ? ' sel' : '');
       row.dataset.id = d.id;
       row.innerHTML = `
-        <input type="color" class="color" value="${d.color}" title="색상">
+        <button class="swatch" style="--c:${d.color}" title="색상 바꾸기"></button>
         <span class="num">${i + 1}</span>
         <input type="text" class="name" maxlength="20">
         <span class="coord"></span>
@@ -777,6 +839,12 @@ const App = {
       if (!row) return;
       const id = row.dataset.id;
       if (e.target.closest('.del')) { this.removeDancer(id); return; }
+      const sw = e.target.closest('.swatch');
+      if (sw) {
+        const r = sw.getBoundingClientRect();
+        this.openColorPop(id, r.right + 8, r.top - 6);
+        return;
+      }
       if (e.target.matches('input')) {
         if (!Stage.selected.has(id)) { Stage.selected = new Set([id]); this.selectionChanged(); }
         return;
@@ -820,6 +888,17 @@ const App = {
     paintVol();
     $('btnHelp').onclick = () => this.openModal('helpModal');
 
+    // 색상 팝오버
+    $('cpCustom').addEventListener('input', e => this.applyColor(e.target.value, false));
+    $('cpCustom').addEventListener('change', e => { this.applyColor(e.target.value, true); });
+    $('cpReset').onclick = () => this.resetColors();
+    document.addEventListener('pointerdown', e => {
+      const pop = $('colorPop');
+      if (pop.classList.contains('hidden')) return;
+      if (pop.contains(e.target) || e.target.closest('.swatch')) return;
+      this.closeColorPop();
+    }, true);
+
     // 렌더링
     $('eStartBtn').onclick = () => this.startExport();
     $('eCancel').onclick = () => Exporter.cancel();
@@ -837,6 +916,7 @@ const App = {
     // 슬라이더에 포커스가 있을 때 방향키는 슬라이더용
     if (e.target && e.target.type === 'range' && e.key.startsWith('Arrow')) return;
     const modalOpen = [...document.querySelectorAll('.overlay')].some(o => !o.classList.contains('hidden'));
+    if (e.key === 'Escape' && !$('colorPop').classList.contains('hidden')) { this.closeColorPop(); return; }
     if (e.key === 'Escape') {
       if (modalOpen) {
         if (!$('confirmModal').classList.contains('hidden') && this._confirmDone) { this._confirmDone(false); return; }

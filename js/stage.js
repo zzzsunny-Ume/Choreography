@@ -305,6 +305,16 @@ const Stage = {
       const id = this.hitDancer(px, py);
       if (id) App.focusDancerName(id);
     });
+    // 댄서 우클릭 → 색상 바꾸기
+    this.canvas.addEventListener('contextmenu', e => {
+      if (!App.project) return;
+      const [px, py] = this.local(e);
+      const id = this.hitDancer(px, py);
+      if (!id) return;
+      e.preventDefault();
+      if (!this.selected.has(id)) { this.selected = new Set([id]); App.selectionChanged(); }
+      App.openColorPop(id, e.clientX + 6, e.clientY + 6);
+    });
     this.canvas.addEventListener('pointerleave', () => { if (!this.drag) { this.hoverId = null; App.requestRender(); } });
     this.resize();
   },

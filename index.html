@@ -293,6 +293,7 @@
       <li><span>빨간 재생헤드</span><span>끌어서 원하는 순간 미리보기</span></li>
       <li><span>◆ 드래그</span><span>키프레임 시간 옮기기 · 빈 곳 더블클릭: 추가</span></li>
       <li><span>댄서 더블클릭</span><span>이름 바꾸기</span></li>
+      <li><span>댄서 우클릭</span><span>색상 바꾸기 (목록의 동그라미를 눌러도 돼요)</span></li>
       <li><span>드래그 중 <kbd>Alt</kbd></span><span>스냅 끄기</span></li>
     </ul>
     <div class="modal-actions">
@@ -303,6 +304,19 @@
 
 <input id="projectFile" type="file" accept=".json,application/json" hidden>
 <div id="toast" class="toast"></div>
+
+<!-- 댄서 색상 팝오버 -->
+<div id="colorPop" class="color-pop hidden" role="dialog" aria-label="댄서 색상">
+  <div class="cp-head"><span id="cpTitle">색상</span></div>
+  <div id="cpGrid" class="cp-grid"></div>
+  <div class="cp-foot">
+    <label class="cp-custom" title="원하는 색을 직접 고르기">
+      <span class="cp-rainbow"></span> 직접 선택
+      <input id="cpCustom" type="color">
+    </label>
+    <button id="cpReset" class="pill sm ghost" title="모든 댄서를 기본 팔레트 색으로">모두 기본 색으로</button>
+  </div>
+</div>
 
 <script src="js/util.js"></script>
 <script src="js/stage.js"></script>
