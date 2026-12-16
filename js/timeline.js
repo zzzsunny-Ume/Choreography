@@ -193,6 +193,14 @@ const Timeline = {
     return null;
   },
 
+  /** 빨간 재생헤드 위인지 (키프레임 ◆ 줄은 제외 — 그곳은 키프레임 잡기용) */
+  onPlayhead(x, y) {
+    if (y >= TL.SCROLL_Y) return false;
+    const diamondY = TL.FORM_Y + 63;
+    if (y >= TL.FORM_Y && Math.abs(y - diamondY) <= 9) return false;
+    return Math.abs(x - this.t2x(Player.t)) <= 7;
+  },
+
   onDown(e) {
     if (!App.project || e.button !== 0) return;
     this.canvas.setPointerCapture(e.pointerId);
@@ -212,6 +220,13 @@ const Timeline = {
       return;
     }
 
+    // 재생헤드를 잡으면 키프레임보다 우선해서 재생헤드를 끌기
+    if (this.onPlayhead(x, y)) {
+      this.drag = { type: 'scrub', off: x - this.t2x(Player.t) };
+      this.canvas.style.cursor = 'ew-resize';
+      return;
+    }
+
     if (y >= TL.FORM_Y && y < TL.AUDIO_Y) {
       const kf = this.hitKf(x, y);
       if (kf) {
@@ -223,7 +238,7 @@ const Timeline = {
       App.selectKeyframe(null);
     }
 
-    this.drag = { type: 'scrub' };
+    this.drag = { type: 'scrub', off: 0 };
     Player.seek(App.snapTime(this.x2t(x), !App.project.beatSnap || e.altKey));
   },
 
@@ -234,7 +249,10 @@ const Timeline = {
     if (!d) {
       let cursor = 'default';
       if (y >= TL.SCROLL_Y) cursor = 'pointer';
-      else {
+      else if (this.onPlayhead(x, y)) {
+        if (this.hoverKfId) { this.hoverKfId = null; App.requestRender(); }
+        cursor = 'ew-resize';
+      } else {
         const kf = this.hitKf(x, y);
         const id = kf ? kf.id : null;
         if (id !== this.hoverKfId) { this.hoverKfId = id; App.requestRender(); }
@@ -253,7 +271,7 @@ const Timeline = {
     } else if (d.type === 'scrub') {
       if (x > this.W - 4) { this.viewStart += 8 / this.pps; this.clampView(); }
       if (x < 4) { this.viewStart -= 8 / this.pps; this.clampView(); }
-      Player.seek(App.snapTime(this.x2t(U.clamp(x, 0, this.W)), !App.project.beatSnap || e.altKey));
+      Player.seek(App.snapTime(this.x2t(U.clamp(x - (d.off || 0), 0, this.W)), !App.project.beatSnap || e.altKey));
     } else if (d.type === 'kf') {
       if (!d.moved && Math.abs(x - d.x0) < 3) return;
       if (!d.moved) { App.checkpoint(); d.moved = true; }
