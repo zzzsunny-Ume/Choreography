@@ -1,5 +1,7 @@
 'use strict';
 
+const CANVAS_FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+
 /* =========================================================
  * 무대 그리기 (에디터 미리보기 + 동영상 렌더링이 같이 사용)
  * 좌표계: x ∈ [0, cols], y ∈ [0, rows]  (y=0 이 무대 뒤, y=rows 가 객석 쪽)
@@ -28,10 +30,30 @@ function displayCoord(x, y, cols, rows) {
   return [x - cols / 2, rows / 2 - y];
 }
 
+/** 영상/배경용 월페이퍼 (앱 배경과 같은 분위기) */
+function drawWallpaper(ctx, W, H) {
+  ctx.fillStyle = '#0b0b16';
+  ctx.fillRect(0, 0, W, H);
+  const blobs = [
+    [0.08, 0.0, 0.55, 'rgba(94,92,230,0.55)'],
+    [0.95, 0.2, 0.45, 'rgba(191,90,242,0.35)'],
+    [0.5, 1.1, 0.55, 'rgba(10,132,255,0.38)'],
+    [0.85, 1.0, 0.3, 'rgba(255,55,95,0.25)'],
+  ];
+  const m = Math.max(W, H);
+  for (const [x, y, r, c] of blobs) {
+    const g = ctx.createRadialGradient(x * W, y * H, 0, x * W, y * H, r * m);
+    g.addColorStop(0, c);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
 /**
  * o = {
  *   dancers, positions: {id:[x,y]}, nextPositions?, selected?: Set,
- *   showNames, showPaths, snap, scale, hoverId, highlightKf
+ *   showNames, showPaths, snap, scale, bg: 'clear' | 'wallpaper'
  * }
  */
 function drawStage(ctx, L, o) {
@@ -39,15 +61,26 @@ function drawStage(ctx, L, o) {
   const s = o.scale || 1;
 
   // 배경
-  ctx.fillStyle = '#101218';
-  ctx.fillRect(0, 0, W, H);
+  if (o.bg === 'wallpaper') drawWallpaper(ctx, W, H);
+  else ctx.clearRect(0, 0, W, H);
 
-  // 바닥
+  // 바닥 (유리 판)
+  const rad = Math.min(18 * s, cell * 0.5);
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.35)';
+  ctx.shadowBlur = 30 * s;
+  ctx.shadowOffsetY = 10 * s;
+  roundRect(ctx, ox, oy, sw, sh, rad);
   const grad = ctx.createLinearGradient(0, oy, 0, oy + sh);
-  grad.addColorStop(0, '#1a1d26');
-  grad.addColorStop(1, '#20242f');
+  grad.addColorStop(0, 'rgba(255,255,255,0.07)');
+  grad.addColorStop(1, 'rgba(255,255,255,0.11)');
   ctx.fillStyle = grad;
-  ctx.fillRect(ox, oy, sw, sh);
+  ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  roundRect(ctx, ox, oy, sw, sh, rad);
+  ctx.clip();
 
   // 보조 격자 (0.5칸)
   if (o.snap && o.snap < 1 && cell >= 26) {
@@ -60,57 +93,74 @@ function drawStage(ctx, L, o) {
   }
 
   // 격자
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.09)';
   ctx.lineWidth = Math.max(1, s);
   ctx.beginPath();
-  for (let i = 0; i <= cols; i++) { const x = ox + i * cell; ctx.moveTo(x, oy); ctx.lineTo(x, oy + sh); }
-  for (let j = 0; j <= rows; j++) { const y = oy + j * cell; ctx.moveTo(ox, y); ctx.lineTo(ox + sw, y); }
+  for (let i = 1; i < cols; i++) { const x = ox + i * cell; ctx.moveTo(x, oy); ctx.lineTo(x, oy + sh); }
+  for (let j = 1; j < rows; j++) { const y = oy + j * cell; ctx.moveTo(ox, y); ctx.lineTo(ox + sw, y); }
   ctx.stroke();
 
   // 중앙선
-  ctx.strokeStyle = 'rgba(255,255,255,0.30)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.26)';
   ctx.lineWidth = 1.5 * s;
-  ctx.setLineDash([6 * s, 5 * s]);
+  ctx.setLineDash([6 * s, 6 * s]);
   ctx.beginPath();
   ctx.moveTo(ox + sw / 2, oy); ctx.lineTo(ox + sw / 2, oy + sh);
   ctx.moveTo(ox, oy + sh / 2); ctx.lineTo(ox + sw, oy + sh / 2);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // 테두리
-  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-  ctx.lineWidth = 2 * s;
-  ctx.strokeRect(ox, oy, sw, sh);
+  // 객석 쪽 빛
+  const fg = ctx.createLinearGradient(0, oy + sh - 40 * s, 0, oy + sh);
+  fg.addColorStop(0, 'rgba(100,210,255,0)');
+  fg.addColorStop(1, 'rgba(100,210,255,0.16)');
+  ctx.fillStyle = fg;
+  ctx.fillRect(ox, oy + sh - 40 * s, sw, 40 * s);
+  ctx.restore();
 
-  // 앞쪽(객석) 표시
-  ctx.fillStyle = 'rgba(108,140,255,0.55)';
-  ctx.fillRect(ox, oy + sh - 1 * s, sw, 3 * s);
+  // 테두리 + 앞쪽 라인
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 1.2 * s;
+  roundRect(ctx, ox + 0.5, oy + 0.5, sw - 1, sh - 1, rad);
+  ctx.stroke();
+  const lg = ctx.createLinearGradient(ox, 0, ox + sw, 0);
+  lg.addColorStop(0, 'rgba(100,210,255,0)');
+  lg.addColorStop(0.5, 'rgba(100,210,255,0.95)');
+  lg.addColorStop(1, 'rgba(100,210,255,0)');
+  ctx.fillStyle = lg;
+  ctx.fillRect(ox + rad, oy + sh - 1.5 * s, sw - rad * 2, 3 * s);
 
   // 눈금 숫자
-  const fs = U.clamp(cell * 0.3, 9 * s, 15 * s);
-  ctx.font = `${fs}px system-ui, sans-serif`;
-  ctx.fillStyle = 'rgba(200,206,220,0.55)';
+  const fs = U.clamp(cell * 0.28, 9 * s, 14 * s);
+  ctx.font = `500 ${fs}px ${CANVAS_FONT}`;
+  ctx.fillStyle = 'rgba(235,235,245,0.4)';
   const stepLabel = cell < 20 ? Math.ceil(20 / cell) : 1;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'bottom';
   for (let i = 0; i <= cols; i++) {
-    const v = i - cols / 2;
-    if (Math.round(v * 2) % stepLabel !== 0 && i !== 0 && i !== cols) continue;
-    ctx.fillText(U.fmtNum(v), ox + i * cell, oy - 6 * s);
+    if ((i - Math.round(cols / 2)) % stepLabel !== 0 && i !== 0 && i !== cols) continue;
+    ctx.fillText(U.fmtNum(i - cols / 2), ox + i * cell, oy - 7 * s);
   }
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let j = 0; j <= rows; j++) {
-    const v = rows / 2 - j;
-    if (Math.round(v * 2) % stepLabel !== 0 && j !== 0 && j !== rows) continue;
-    ctx.fillText(U.fmtNum(v), ox - 8 * s, oy + j * cell);
+    if ((j - Math.round(rows / 2)) % stepLabel !== 0 && j !== 0 && j !== rows) continue;
+    ctx.fillText(U.fmtNum(rows / 2 - j), ox - 9 * s, oy + j * cell);
   }
 
+  // 객석 라벨
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = 'rgba(143,170,255,0.8)';
-  ctx.font = `600 ${U.clamp(fs * 1.05, 10 * s, 16 * s)}px system-ui, sans-serif`;
-  ctx.fillText('▼  객석 (AUDIENCE)  ▼', ox + sw / 2, oy + sh + 10 * s);
+  ctx.textBaseline = 'middle';
+  const afs = U.clamp(fs, 10 * s, 13 * s);
+  ctx.font = `700 ${afs}px ${CANVAS_FONT}`;
+  const alabel = '객석  AUDIENCE';
+  const aw = ctx.measureText(alabel).width + 22 * s;
+  const ay = oy + sh + 10 * s + afs;
+  ctx.fillStyle = 'rgba(100,210,255,0.14)';
+  roundRect(ctx, ox + sw / 2 - aw / 2, ay - afs * 0.95, aw, afs * 1.9, afs * 0.95);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(140,220,255,0.95)';
+  ctx.fillText(alabel, ox + sw / 2, ay + 0.5);
 
   const r = dancerRadius(L);
   const toPx = (p) => [ox + p[0] * cell, oy + p[1] * cell];
@@ -123,27 +173,29 @@ function drawStage(ctx, L, o) {
       const a = pos[d.id], b = o.nextPositions[d.id];
       if (!a || !b) continue;
       if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01) continue;
-      const [ax, ay] = toPx(a), [bx, by] = toPx(b);
-      ctx.strokeStyle = U.rgba(d.color, 0.55);
+      const [ax, ay2] = toPx(a), [bx, by] = toPx(b);
+      ctx.strokeStyle = U.rgba(d.color, 0.6);
       ctx.lineWidth = 2 * s;
-      ctx.setLineDash([5 * s, 5 * s]);
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.lineCap = 'round';
+      ctx.setLineDash([2 * s, 6 * s]);
+      ctx.beginPath(); ctx.moveTo(ax, ay2); ctx.lineTo(bx, by); ctx.stroke();
       ctx.setLineDash([]);
-      // 화살촉
-      const ang = Math.atan2(by - ay, bx - ax);
-      const tipX = bx - Math.cos(ang) * r, tipY = by - Math.sin(ang) * r;
-      const ah = Math.max(6 * s, r * 0.45);
-      ctx.fillStyle = U.rgba(d.color, 0.7);
+      ctx.lineCap = 'butt';
+      const ang = Math.atan2(by - ay2, bx - ax);
+      const tipX = bx - Math.cos(ang) * (r + 2 * s), tipY = by - Math.sin(ang) * (r + 2 * s);
+      const ah = Math.max(6 * s, r * 0.42);
+      ctx.fillStyle = U.rgba(d.color, 0.85);
       ctx.beginPath();
       ctx.moveTo(tipX, tipY);
-      ctx.lineTo(tipX - Math.cos(ang - 0.45) * ah, tipY - Math.sin(ang - 0.45) * ah);
-      ctx.lineTo(tipX - Math.cos(ang + 0.45) * ah, tipY - Math.sin(ang + 0.45) * ah);
+      ctx.lineTo(tipX - Math.cos(ang - 0.5) * ah, tipY - Math.sin(ang - 0.5) * ah);
+      ctx.lineTo(tipX - Math.cos(ang + 0.5) * ah, tipY - Math.sin(ang + 0.5) * ah);
       ctx.closePath(); ctx.fill();
       // 도착 위치 고스트
-      ctx.strokeStyle = U.rgba(d.color, 0.5);
+      ctx.fillStyle = U.rgba(d.color, 0.12);
+      ctx.strokeStyle = U.rgba(d.color, 0.55);
       ctx.lineWidth = 1.5 * s;
       ctx.setLineDash([3 * s, 3 * s]);
-      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.setLineDash([]);
     }
   }
@@ -157,58 +209,73 @@ function drawStage(ctx, L, o) {
     const [x, y] = toPx(p);
     const isSel = sel.has(d.id);
 
-    // 그림자
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(x, y + r * 0.18, r * 1.02, r * 0.95, 0, 0, Math.PI * 2); ctx.fill();
-
-    if (isSel) {
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.beginPath(); ctx.arc(x, y, r + 7 * s, 0, Math.PI * 2); ctx.fill();
-    }
+    // 컬러 글로우 그림자
+    ctx.save();
+    ctx.shadowColor = U.rgba(d.color, 0.55);
+    ctx.shadowBlur = r * 0.9;
+    ctx.shadowOffsetY = r * 0.18;
     ctx.fillStyle = d.color;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = (isSel ? 3 : 2) * s;
-    ctx.strokeStyle = isSel ? '#ffffff' : 'rgba(0,0,0,0.35)';
-    ctx.stroke();
+    ctx.restore();
+
+    // 광택
+    const gl = ctx.createLinearGradient(x, y - r, x, y + r);
+    gl.addColorStop(0, 'rgba(255,255,255,0.42)');
+    gl.addColorStop(0.5, 'rgba(255,255,255,0.05)');
+    gl.addColorStop(1, 'rgba(0,0,0,0.12)');
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1 * s;
+    ctx.beginPath(); ctx.arc(x, y, r - 0.5 * s, 0, Math.PI * 2); ctx.stroke();
+
+    if (isSel) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5 * s;
+      ctx.beginPath(); ctx.arc(x, y, r + 4 * s, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      ctx.lineWidth = 6 * s;
+      ctx.beginPath(); ctx.arc(x, y, r + 8 * s, 0, Math.PI * 2); ctx.stroke();
+    }
 
     // 번호
     ctx.fillStyle = U.textOn(d.color);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 ${Math.max(9, r * 0.85)}px system-ui, sans-serif`;
-    ctx.fillText(String(i + 1), x, y + r * 0.04);
+    ctx.font = `800 ${Math.max(9, r * 0.82)}px ${CANVAS_FONT}`;
+    ctx.fillText(String(i + 1), x, y + r * 0.05);
 
-    // 이름
+    // 이름 (작은 유리 캡슐)
     if (o.showNames && d.name) {
-      const nfs = U.clamp(r * 0.62, 10 * Math.min(s, 1.5), 30 * s);
-      ctx.font = `600 ${nfs}px system-ui, sans-serif`;
-      ctx.textBaseline = 'top';
-      ctx.lineWidth = 3.5 * Math.max(1, s * 0.8);
-      ctx.strokeStyle = 'rgba(10,12,16,0.85)';
-      ctx.lineJoin = 'round';
-      ctx.strokeText(d.name, x, y + r + 4 * s);
-      ctx.fillStyle = '#eef1f6';
-      ctx.fillText(d.name, x, y + r + 4 * s);
+      const nfs = U.clamp(r * 0.56, 10 * Math.min(s, 1.5), 26 * s);
+      ctx.font = `600 ${nfs}px ${CANVAS_FONT}`;
+      const tw = ctx.measureText(d.name).width;
+      const ph = nfs * 1.6, pw = tw + nfs * 1.1;
+      const py = y + r + 6 * s;
+      ctx.fillStyle = 'rgba(16,16,28,0.62)';
+      roundRect(ctx, x - pw / 2, py, pw, ph, ph / 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#f5f5f7';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(d.name, x, py + ph / 2 + 0.5);
     }
   }
 }
 
 /** 타임라인 썸네일용 미니 포메이션 */
 function drawMiniFormation(ctx, x, y, w, h, cols, rows, dancers, positions) {
-  ctx.fillStyle = '#12151c';
-  ctx.fillRect(x, y, w, h);
-  const cell = Math.min(w / cols, h / rows);
+  const cell = Math.min((w - 6) / cols, (h - 6) / rows);
   const sw = cell * cols, sh = cell * rows;
   const ox = x + (w - sw) / 2, oy = y + (h - sh) / 2;
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(ox + 0.5, oy + 0.5, sw - 1, sh - 1);
-  ctx.beginPath();
-  ctx.moveTo(ox + sw / 2, oy); ctx.lineTo(ox + sw / 2, oy + sh);
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(108,140,255,0.6)';
-  ctx.fillRect(ox, oy + sh - 1.5, sw, 1.5);
-  const r = U.clamp(cell * 0.32, 1.6, 4);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  roundRect(ctx, ox, oy, sw, sh, 3);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(100,210,255,0.7)';
+  ctx.fillRect(ox + 2, oy + sh - 1.5, sw - 4, 1.5);
+  const r = U.clamp(cell * 0.34, 1.6, 4);
   for (const d of dancers) {
     const p = positions[d.id];
     if (!p) continue;
@@ -233,6 +300,11 @@ const Stage = {
     this.canvas.addEventListener('pointermove', e => this.onMove(e));
     this.canvas.addEventListener('pointerup', e => this.onUp(e));
     this.canvas.addEventListener('pointercancel', e => this.onUp(e));
+    this.canvas.addEventListener('dblclick', e => {
+      const [px, py] = this.local(e);
+      const id = this.hitDancer(px, py);
+      if (id) App.focusDancerName(id);
+    });
     this.canvas.addEventListener('pointerleave', () => { if (!this.drag) { this.hoverId = null; App.requestRender(); } });
     this.resize();
   },
@@ -274,6 +346,7 @@ const Stage = {
     if (!App.project || e.button !== 0) return;
     this.canvas.setPointerCapture(e.pointerId);
     const [px, py] = this.local(e);
+    App.focusArea = 'stage';
     const id = this.hitDancer(px, py);
     const additive = e.shiftKey || e.metaKey || e.ctrlKey;
     if (id) {
@@ -371,12 +444,11 @@ const Stage = {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const p = App.project;
     if (!p) {
-      ctx.fillStyle = '#101218';
-      ctx.fillRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H);
       this.L = null;
       return;
     }
-    const L = computeStageLayout(W, H, p.cols, p.rows);
+    const L = computeStageLayout(W, H, p.cols, p.rows, { padTop: H < 420 ? 58 : 66, padBottom: 48, padX: Math.max(40, W * 0.04) });
     this.L = L;
     const positions = App.currentPositions();
     drawStage(ctx, L, {
@@ -388,6 +460,7 @@ const Stage = {
       showPaths: p.showPaths,
       snap: p.snap,
       scale: 1,
+      bg: 'clear',
     });
 
     // 마우스 오버 / 드래그 중인 댄서 좌표
@@ -399,24 +472,24 @@ const Stage = {
       const label = `${d ? d.name + '  ' : ''}(${U.fmtNum(cx)}, ${U.fmtNum(cy)})`;
       const [x, y] = this.toPx(positions[tipId]);
       const r = dancerRadius(L);
-      ctx.font = '600 12px system-ui, sans-serif';
+      ctx.font = `600 12px ${CANVAS_FONT}`;
       const tw = ctx.measureText(label).width + 14;
-      let bx = x - tw / 2, by = y - r - 34;
+      let bx = x - tw / 2, by = y - r - 38;
       bx = U.clamp(bx, 4, W - tw - 4);
       if (by < 4) by = y + r + 26;
-      ctx.fillStyle = 'rgba(15,17,23,0.92)';
+      ctx.fillStyle = 'rgba(28,28,42,0.88)';
       ctx.strokeStyle = 'rgba(255,255,255,0.18)';
       ctx.lineWidth = 1;
-      roundRect(ctx, bx, by, tw, 22, 6); ctx.fill(); ctx.stroke();
+      roundRect(ctx, bx, by, tw, 24, 12); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, bx + tw / 2, by + 11);
+      ctx.fillText(label, bx + tw / 2, by + 12.5);
     }
 
     if (this.marquee) {
       const m = this.marquee;
-      ctx.fillStyle = 'rgba(108,140,255,0.12)';
-      ctx.strokeStyle = 'rgba(108,140,255,0.8)';
+      ctx.fillStyle = 'rgba(10,132,255,0.14)';
+      ctx.strokeStyle = 'rgba(10,132,255,0.9)';
       ctx.lineWidth = 1;
       const x = Math.min(m.x0, m.x1), y = Math.min(m.y0, m.y1);
       const w = Math.abs(m.x1 - m.x0), h = Math.abs(m.y1 - m.y0);

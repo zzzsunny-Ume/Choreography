@@ -23,9 +23,11 @@ const App = {
   _renderQueued: false,
   _saveTimer: null,
   _editSnapshot: null,
+  focusArea: 'stage',   // 마지막으로 클릭한 곳: 'stage' | 'timeline' (방향키 동작 결정)
 
   /* ---------- 시작 ---------- */
   init() {
+    this.buildSegments();
     Stage.init();
     Timeline.init();
     this.bindUI();
@@ -127,6 +129,7 @@ const App = {
     p.keyframes.splice(idx, 1);
     if (this.selectedKfId === id) this.selectedKfId = null;
     this.changed(true);
+    this.toast('키프레임을 삭제했어요 · Ctrl+Z로 되돌리기');
   },
 
   selectKeyframe(id, rerender = true) {
@@ -196,6 +199,34 @@ const App = {
     for (const k of p.keyframes) delete k.pos[id];
     Stage.selected.delete(id);
     this.changed(true);
+    this.toast('댄서를 삭제했어요 · Ctrl+Z로 되돌리기');
+  },
+
+  focusDancerName(id) {
+    const row = [...$('dancerList').children].find(el => el.dataset.id === id);
+    const inp = row && row.querySelector('.name');
+    if (!inp) return;
+    row.scrollIntoView({ block: 'nearest' });
+    inp.focus(); inp.select();
+  },
+
+  /** 확인 창 (Promise<boolean>) */
+  confirm(msg, okLabel = '확인') {
+    return new Promise(resolve => {
+      $('cfMsg').textContent = msg;
+      $('cfOk').textContent = okLabel;
+      const done = (v) => { this.closeModal('confirmModal'); $('cfOk').onclick = $('cfCancel').onclick = null; resolve(v); };
+      $('cfOk').onclick = () => done(true);
+      $('cfCancel').onclick = () => done(false);
+      this._confirmDone = done;
+      this.openModal('confirmModal');
+      $('cfOk').focus();
+    });
+  },
+
+  hasWork() {
+    const p = this.project;
+    return !!p && (p.keyframes.length > 1 || this.history.length > 0);
   },
 
   setStageSize(cols, rows) {
@@ -397,7 +428,38 @@ const App = {
   },
 
   onPlayState() {
-    $('btnPlay').textContent = Player.playing ? '❚❚' : '▶';
+    const b = $('btnPlay');
+    b.textContent = Player.playing ? '❚❚' : '▶';
+    b.classList.toggle('on', Player.playing);
+  },
+
+  /** select.seg-src 를 iOS 세그먼트 컨트롤로 */
+  buildSegments() {
+    document.querySelectorAll('select.seg-src').forEach(sel => {
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      seg.dataset.for = sel.id;
+      for (const opt of sel.options) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = opt.textContent;
+        b.dataset.value = opt.value;
+        b.onclick = () => {
+          if (sel.value === opt.value) return;
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change'));
+          this.syncSegments();
+        };
+        seg.appendChild(b);
+      }
+      sel.after(seg);
+    });
+  },
+  syncSegments() {
+    document.querySelectorAll('.seg').forEach(seg => {
+      const sel = $(seg.dataset.for);
+      for (const b of seg.children) b.classList.toggle('on', b.dataset.value === sel.value);
+    });
   },
 
   requestRender() {
@@ -414,7 +476,7 @@ const App = {
   _lastCoordT: -1,
   renderTime() {
     const t = Player.t;
-    $('timeDisplay').textContent = `${U.fmtTime(t)} / ${U.fmtTime(this.duration())}`;
+    $('timeDisplay').innerHTML = `${U.fmtTime(t)}<span class="dim"> / ${U.fmtTime(this.duration())}</span>`;
     // 재생 중 좌표 표시는 가볍게 갱신
     if (Math.abs(t - this._lastCoordT) > 0.05 || !Player.playing) { this._lastCoordT = t; this.renderDancerCoords(); }
     const kf = this.project ? this.findKeyframeAt(t) : null;
@@ -440,6 +502,7 @@ const App = {
       $('inPaths').checked = !!p.showPaths; $('inNames').checked = !!p.showNames;
       setVal('inBpm', p.bpm > 0 ? p.bpm : ''); setVal('inBeatOffset', p.beatOffset || 0);
       $('inBeatSnap').checked = !!p.beatSnap;
+      this.syncSegments();
     }
     this.renderDancerList();
     this.renderKfInfo();
@@ -501,17 +564,18 @@ const App = {
     const kf = p.keyframes.find(k => k.id === this.selectedKfId);
     const n = p.keyframes.length;
     if (!kf) {
-      el.innerHTML = `<div class="muted small" style="line-height:1.6">총 ${n}개 · 타임라인의 ◆를 클릭해 선택하세요.<br>
-        재생헤드를 원하는 초로 옮긴 뒤 무대 위 동그라미를 드래그하면 그 시간에 키프레임이 자동으로 생깁니다.</div>`;
+      el.innerHTML = `<div class="kf-empty">총 <b>${n}개</b> · 타임라인의 ◆를 눌러 선택하세요.<br>
+        빨간 재생헤드를 원하는 초로 옮긴 뒤 무대의 동그라미를 끌면 그 시간에 키프레임이 생겨요.</div>`;
       return;
     }
     const idx = p.keyframes.indexOf(kf) + 1;
+    const tt = U.fmtTime(kf.t);
     el.innerHTML = `
-      <div class="kf-line"><span class="kf-badge">◆ ${idx} / ${n}</span>
-        <label style="flex-direction:row;align-items:center;gap:6px">시간 <input id="kfTime" type="number" step="0.01" min="0" value="${kf.t.toFixed(2)}"> 초</label></div>
-      <div class="btns">
-        <button id="kfGo">이동</button>
-        <button id="kfDel" class="danger">삭제</button>
+      <div class="kf-big"><span class="t">${tt}</span><span class="kf-badge">◆ ${idx} / ${n}</span></div>
+      <div class="kf-edit"><label>시간 <input id="kfTime" type="number" step="0.01" min="0" value="${kf.t.toFixed(2)}"> 초</label></div>
+      <div class="kf-btns">
+        <button id="kfGo" class="pill sm">여기로 이동</button>
+        <button id="kfDel" class="pill sm danger">삭제</button>
       </div>`;
     $('kfGo').onclick = () => { Player.seek(kf.t); };
     $('kfDel').onclick = () => this.deleteKeyframe(kf.id);
@@ -532,7 +596,7 @@ const App = {
   /* ---------- 모달 ---------- */
   openModal(id) {
     $(id).classList.remove('hidden');
-    if (id === 'createModal') { this.drawCreatePreview(); setTimeout(() => $('cName').select(), 30); }
+    if (id === 'createModal') { this.drawCreatePreview(); $('cName').focus(); $('cName').select(); }
     if (id === 'songModal') $('songStatus').textContent = '';
   },
   closeModal(id) { $(id).classList.add('hidden'); },
@@ -624,11 +688,17 @@ const App = {
   /* ---------- UI 연결 ---------- */
   bindUI() {
     // 상단
-    $('btnNew').onclick = () => this.openModal('createModal');
+    $('btnNew').onclick = async () => {
+      if (this.hasWork() && !(await this.confirm('새 포메이션을 만들면 지금 작업이 사라져요. 먼저 "저장"으로 파일을 받아 두세요.', '새로 만들기'))) return;
+      this.openModal('createModal');
+    };
     $('wNew').onclick = () => this.openModal('createModal');
     $('btnSong').onclick = () => this.openModal('songModal');
     $('btnSave').onclick = () => this.exportProjectFile();
-    $('btnLoad').onclick = () => $('projectFile').click();
+    $('btnLoad').onclick = async () => {
+      if (this.hasWork() && !(await this.confirm('프로젝트를 불러오면 지금 작업이 사라져요. 계속할까요?', '불러오기'))) return;
+      $('projectFile').click();
+    };
     $('wLoad').onclick = () => $('projectFile').click();
     $('projectFile').onchange = (e) => { const f = e.target.files[0]; if (f) this.importProjectFile(f); e.target.value = ''; };
     $('btnUndo').onclick = () => this.undo();
@@ -646,6 +716,8 @@ const App = {
 
     // 포메이션 만들기
     for (const id of ['cCols', 'cRows', 'cCount']) $(id).oninput = () => this.drawCreatePreview();
+    $('createModal').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('cCreate').click(); } });
+    $('silentDur').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnSilent').click(); } });
     $('cCreate').onclick = () => {
       const cols = U.clamp(parseInt($('cCols').value) || 8, 1, 40);
       const rows = U.clamp(parseInt($('cRows').value) || 6, 1, 40);
@@ -700,6 +772,7 @@ const App = {
     $('btnAddDancer').onclick = () => this.addDancer();
     const list = $('dancerList');
     list.addEventListener('click', e => {
+      this.focusArea = 'stage';
       const row = e.target.closest('.dancer-row');
       if (!row) return;
       const id = row.dataset.id;
@@ -741,7 +814,11 @@ const App = {
     $('btnZoomIn').onclick = () => Timeline.zoomCenter(1.6);
     $('btnZoomOut').onclick = () => Timeline.zoomCenter(1 / 1.6);
     $('btnZoomFit').onclick = () => Timeline.fit();
-    $('inVolume').oninput = e => Player.setVolume(parseFloat(e.target.value));
+    const vol = $('inVolume');
+    const paintVol = () => vol.style.setProperty('--v', (vol.value * 100) + '%');
+    vol.oninput = () => { Player.setVolume(parseFloat(vol.value)); paintVol(); };
+    paintVol();
+    $('btnHelp').onclick = () => this.openModal('helpModal');
 
     // 렌더링
     $('eStartBtn').onclick = () => this.startExport();
@@ -757,9 +834,12 @@ const App = {
 
   onKey(e) {
     if (U.isTyping(e)) return;
+    // 슬라이더에 포커스가 있을 때 방향키는 슬라이더용
+    if (e.target && e.target.type === 'range' && e.key.startsWith('Arrow')) return;
     const modalOpen = [...document.querySelectorAll('.overlay')].some(o => !o.classList.contains('hidden'));
     if (e.key === 'Escape') {
       if (modalOpen) {
+        if (!$('confirmModal').classList.contains('hidden') && this._confirmDone) { this._confirmDone(false); return; }
         for (const o of document.querySelectorAll('.overlay')) {
           if (o.id === 'welcome' || (o.id === 'exportModal' && Exporter.running)) continue;
           o.classList.add('hidden');
@@ -793,7 +873,7 @@ const App = {
     if (arrows[k]) {
       e.preventDefault();
       const [dx, dy] = arrows[k];
-      if (Stage.selected.size) {
+      if (Stage.selected.size && this.focusArea === 'stage') {
         const step = (e.shiftKey ? 1 : (this.project.snap || 0.25));
         this.nudgeSelected(dx * step, dy * step);
       } else if (dx) {

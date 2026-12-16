@@ -68,6 +68,7 @@ const Player = {
 
   seek(t) {
     t = U.clamp(t, 0, App.duration());
+    if (!Timeline.drag) Timeline.ensureVisible(t);
     if (this.playing) {
       this._stopSource();
       this.playing = false;

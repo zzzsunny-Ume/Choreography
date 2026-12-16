@@ -4,7 +4,7 @@
  * 타임라인: 눈금자 / 포메이션(키프레임) 트랙 / 음악 파형 트랙 / 스크롤바
  * 휠 = 확대·축소, Shift+휠(또는 가로 스크롤) = 좌우 이동
  * ========================================================= */
-const TL = { RULER: 26, FORM: 78, AUDIO: 92, SCROLL: 14 };
+const TL = { RULER: 26, FORM: 78, AUDIO: 92, SCROLL: 14, PAD: 14 };
 TL.FORM_Y = TL.RULER;
 TL.AUDIO_Y = TL.RULER + TL.FORM;
 TL.SCROLL_Y = TL.RULER + TL.FORM + TL.AUDIO;
@@ -32,7 +32,7 @@ const Timeline = {
 
   get W() { return this.canvas.clientWidth; },
   get H() { return this.canvas.clientHeight; },
-  visibleDur() { return this.W / this.pps; },
+  visibleDur() { return Math.max(1, this.W - TL.PAD * 2) / this.pps; },
 
   resize() {
     this.dpr = window.devicePixelRatio || 1;
@@ -42,10 +42,10 @@ const Timeline = {
     App.requestRender();
   },
 
-  t2x(t) { return (t - this.viewStart) * this.pps; },
-  x2t(x) { return this.viewStart + x / this.pps; },
+  t2x(t) { return (t - this.viewStart) * this.pps + TL.PAD; },
+  x2t(x) { return this.viewStart + (x - TL.PAD) / this.pps; },
 
-  minPps() { return Math.max(0.5, (this.W - 8) / Math.max(1, App.duration())); },
+  minPps() { return Math.max(0.5, (this.W - TL.PAD * 2) / Math.max(1, App.duration())); },
   maxPps() { return 3000; },
 
   clampView() {
@@ -64,7 +64,7 @@ const Timeline = {
   zoomAt(x, factor) {
     const t = this.x2t(x);
     this.pps = U.clamp(this.pps * factor, this.minPps(), this.maxPps());
-    this.viewStart = t - x / this.pps;
+    this.viewStart = t - (x - TL.PAD) / this.pps;
     this.clampView();
     App.requestRender();
   },
@@ -73,6 +73,15 @@ const Timeline = {
     const px = this.t2x(Player.t);
     const x = (px >= 0 && px <= this.W) ? px : this.W / 2;
     this.zoomAt(x, factor);
+  },
+
+  /** 시간이 화면 밖이면 보이도록 스크롤 (키프레임 점프 등) */
+  ensureVisible(t) {
+    const vd = this.visibleDur();
+    if (t < this.viewStart || t > this.viewStart + vd) {
+      this.viewStart = t - vd * 0.3;
+      this.clampView();
+    }
   },
 
   /** 재생 중 재생헤드가 화면 밖으로 나가면 따라가기 */
@@ -205,6 +214,7 @@ const Timeline = {
     if (!App.project || e.button !== 0) return;
     this.canvas.setPointerCapture(e.pointerId);
     const [x, y] = this.local(e);
+    App.focusArea = 'timeline';
 
     if (y >= TL.SCROLL_Y) {
       const th = this.thumbRect();
@@ -256,7 +266,7 @@ const Timeline = {
         const kf = this.hitKf(x, y);
         const id = kf ? kf.id : null;
         if (id !== this.hoverKfId) { this.hoverKfId = id; App.requestRender(); }
-        cursor = kf ? 'ew-resize' : 'text';
+        cursor = kf ? 'ew-resize' : 'default';
       }
       this.canvas.style.cursor = cursor;
       return;
@@ -305,54 +315,46 @@ const Timeline = {
   render() {
     const ctx = this.ctx, W = this.W, H = this.H;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = '#161920';
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);
     const p = App.project;
     if (!p) return;
     this.clampView();
     const dur = App.duration();
     const endX = this.t2x(dur);
 
-    // 트랙 배경
-    ctx.fillStyle = '#1a1e26';
-    ctx.fillRect(0, TL.FORM_Y, W, TL.FORM);
-    ctx.fillStyle = '#171b23';
-    ctx.fillRect(0, TL.AUDIO_Y, W, TL.AUDIO);
-    // 곡 끝 이후 영역
-    if (endX < W) {
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.fillRect(Math.max(0, endX), TL.FORM_Y, W - Math.max(0, endX), TL.FORM + TL.AUDIO);
-    }
+    // 트랙 레인 (둥근 유리 띠)
+    const x0 = Math.max(4, this.t2x(0) - 6), x1 = Math.min(W - 4, endX + 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    roundRect(ctx, x0, TL.FORM_Y + 3, x1 - x0, TL.FORM - 6, 12); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    roundRect(ctx, x0, TL.AUDIO_Y + 3, x1 - x0, TL.AUDIO - 6, 12); ctx.fill();
 
     this.drawRuler(ctx, W);
     this.drawBeatGrid(ctx, W);
     this.drawWave(ctx, W);
     this.drawFormationTrack(ctx, W);
 
-    // 트랙 구분선
-    ctx.fillStyle = '#2a2f3a';
-    ctx.fillRect(0, TL.FORM_Y - 1, W, 1);
-    ctx.fillRect(0, TL.AUDIO_Y - 1, W, 1);
-    ctx.fillRect(0, TL.SCROLL_Y - 1, W, 1);
 
     this.drawScrollbar(ctx, W);
 
     // 재생헤드
     const px = Math.round(this.t2x(Player.t)) + 0.5;
     if (px >= -10 && px <= W + 10) {
-      ctx.strokeStyle = '#ff4d6d';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, TL.SCROLL_Y); ctx.stroke();
-      ctx.fillStyle = '#ff4d6d';
-      ctx.beginPath();
-      ctx.moveTo(px - 7, 0); ctx.lineTo(px + 7, 0); ctx.lineTo(px + 7, 10); ctx.lineTo(px, 17); ctx.lineTo(px - 7, 10);
-      ctx.closePath(); ctx.fill();
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,55,95,0.6)';
+      ctx.shadowBlur = 8;
+      ctx.strokeStyle = '#ff375f';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(px, 4); ctx.lineTo(px, TL.SCROLL_Y - 2); ctx.stroke();
+      ctx.fillStyle = '#ff375f';
+      roundRect(ctx, px - 6, 2, 12, 20, 6); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillRect(px - 0.75, 7, 1.5, 10);
     }
   },
 
   drawRuler(ctx, W) {
-    ctx.fillStyle = '#13161c';
-    ctx.fillRect(0, 0, W, TL.RULER);
     const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300];
     let major = steps[steps.length - 1];
     for (const s of steps) { if (s * this.pps >= 70) { major = s; break; } }
@@ -360,19 +362,19 @@ const Timeline = {
     const t0 = Math.floor(this.viewStart / minor) * minor;
     const t1 = this.viewStart + this.visibleDur();
     const dur = App.duration();
-    ctx.strokeStyle = '#3a404d';
+    ctx.strokeStyle = 'rgba(235,235,245,0.22)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let t = t0; t <= t1 + minor; t += minor) {
       if (t < -1e-9 || t > dur + 1e-9) continue;
       const x = Math.round(this.t2x(t)) + 0.5;
       const isMajor = Math.abs(t / major - Math.round(t / major)) < 1e-6;
-      ctx.moveTo(x, isMajor ? TL.RULER - 12 : TL.RULER - 5);
-      ctx.lineTo(x, TL.RULER);
+      ctx.moveTo(x, isMajor ? TL.RULER - 10 : TL.RULER - 5);
+      ctx.lineTo(x, TL.RULER - 1);
     }
     ctx.stroke();
-    ctx.fillStyle = '#8b93a3';
-    ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillStyle = 'rgba(235,235,245,0.5)';
+    ctx.font = `500 10.5px "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
     const prec = major < 0.1 ? 2 : major < 1 ? 1 : 0;
@@ -380,7 +382,7 @@ const Timeline = {
     for (let t = tStart; t <= t1 + major; t += major) {
       if (t < -1e-9 || t > dur + 1e-9) continue;
       const x = this.t2x(t);
-      ctx.fillText(U.fmtTime(t, prec), x + 3, 3);
+      ctx.fillText(U.fmtTime(t, prec), x + 4, 4);
     }
   },
 
@@ -399,14 +401,14 @@ const Timeline = {
       if (t < 0) continue;
       const x = Math.round(this.t2x(t)) + 0.5;
       const bar = ((n % 4) + 4) % 4 === 0;
-      ctx.strokeStyle = bar ? 'rgba(255,200,87,0.22)' : 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = bar ? 'rgba(255,214,10,0.25)' : 'rgba(255,255,255,0.06)';
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, TL.FORM_Y); ctx.lineTo(x, TL.SCROLL_Y); ctx.stroke();
       if (bar && beat * 4 * this.pps > 26) {
-        ctx.fillStyle = 'rgba(255,200,87,0.6)';
-        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255,214,10,0.7)';
+        ctx.font = `700 10px ${CANVAS_FONT}`;
         ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-        ctx.fillText(String(Math.floor(n / 4) + 1), x + 2, TL.AUDIO_Y + 2);
+        ctx.fillText(String(Math.floor(n / 4) + 1), x + 3, TL.AUDIO_Y + 6);
       }
     }
   },
@@ -415,19 +417,21 @@ const Timeline = {
     const top = TL.AUDIO_Y, h = TL.AUDIO;
     const mid = top + h / 2;
     if (!this.peaks) {
-      ctx.fillStyle = '#5a6272';
-      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(235,235,245,0.38)';
+      ctx.font = `500 12px ${CANVAS_FONT}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText(App.audioBuffer ? '' : '노래 없음 — 상단의 "노래 선택"으로 음악을 추가하세요', 12, mid);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.fillRect(0, mid, W, 1);
+      ctx.fillText(App.audioBuffer ? '' : '노래 없음 — 상단의 "♪ 노래 선택"으로 음악을 추가하세요', 22, mid);
       return;
     }
     const { levels, mono, sr, len, norm } = this.peaks;
     const spp = sr / this.pps; // samples per pixel
     let lvl = null;
     for (const L of levels) { if (L.size <= spp) lvl = L; }
-    const amp = (h / 2 - 6) * norm;
+    const amp = (h / 2 - 10) * norm;
+    const played = ctx.createLinearGradient(0, top, 0, top + h);
+    played.addColorStop(0, '#64d2ff'); played.addColorStop(0.5, '#0a84ff'); played.addColorStop(1, '#64d2ff');
+    const rest = 'rgba(235,235,245,0.32)';
+    let cur = null;
     const playX = this.t2x(Player.t);
     const endX = Math.min(W, this.t2x(len / sr));
     for (let x = Math.max(0, Math.floor(this.t2x(0))); x < endX; x++) {
@@ -444,7 +448,8 @@ const Timeline = {
       }
       if (hi < lo) continue;
       const y1 = mid - hi * amp, y2 = mid - lo * amp;
-      ctx.fillStyle = x < playX ? '#8fb0ff' : '#4a5f9c';
+      const want = x < playX ? played : rest;
+      if (want !== cur) { ctx.fillStyle = want; cur = want; }
       ctx.fillRect(x, y1, 1, Math.max(1, y2 - y1));
     }
   },
@@ -462,17 +467,17 @@ const Timeline = {
       if (b - a < 1) return;
       if (moving) {
         const g = ctx.createLinearGradient(a, 0, b, 0);
-        g.addColorStop(0, 'rgba(108,140,255,0.85)');
-        g.addColorStop(1, 'rgba(167,123,255,0.85)');
+        g.addColorStop(0, 'rgba(10,132,255,0.9)');
+        g.addColorStop(1, 'rgba(191,90,242,0.9)');
         ctx.fillStyle = g;
       } else {
         ctx.fillStyle = dim ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)';
       }
-      roundRect(ctx, a + 1, barY, b - a - 2, barH, 4);
+      roundRect(ctx, a + 1, barY, b - a - 2, barH, barH / 2);
       ctx.fill();
       if (label && b - a > 46) {
-        ctx.fillStyle = moving ? '#fff' : '#8b93a3';
-        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillStyle = moving ? '#fff' : 'rgba(235,235,245,0.55)';
+        ctx.font = `700 10px ${CANVAS_FONT}`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(label, (a + b) / 2, barY + barH / 2 + 0.5);
       }
@@ -492,23 +497,25 @@ const Timeline = {
       const sel = it.k.id === App.selectedKfId;
       const hov = it.k.id === this.hoverKfId;
       const x = Math.round(it.x) + 0.5;
-      ctx.strokeStyle = sel ? '#ffe3a1' : 'rgba(255,200,87,0.55)';
+      ctx.strokeStyle = sel ? 'rgba(255,214,10,0.95)' : 'rgba(255,214,10,0.4)';
       ctx.lineWidth = sel ? 2 : 1;
-      ctx.beginPath(); ctx.moveTo(x, TL.FORM_Y); ctx.lineTo(x, TL.AUDIO_Y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, TL.FORM_Y + 4); ctx.lineTo(x, TL.AUDIO_Y - 4); ctx.stroke();
 
       if (it.showThumb) {
         const r = it.thumb;
+        ctx.fillStyle = 'rgba(20,20,34,0.7)';
+        roundRect(ctx, r.x, r.y, r.w, r.h, 9); ctx.fill();
         drawMiniFormation(ctx, r.x, r.y, r.w, r.h, p.cols, p.rows, p.dancers, it.k.pos);
-        ctx.strokeStyle = sel ? '#ffc857' : hov ? 'rgba(255,200,87,0.7)' : 'rgba(255,255,255,0.15)';
+        ctx.strokeStyle = sel ? '#ffd60a' : hov ? 'rgba(255,214,10,0.7)' : 'rgba(255,255,255,0.16)';
         ctx.lineWidth = sel ? 2 : 1;
-        ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1);
+        roundRect(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 9); ctx.stroke();
       }
 
       // 다이아몬드
       const cy = barY + barH / 2;
       const s = sel || hov ? 7 : 6;
-      ctx.fillStyle = sel ? '#ffe3a1' : '#ffc857';
-      ctx.strokeStyle = '#161920';
+      ctx.fillStyle = sel ? '#fff3b0' : '#ffd60a';
+      ctx.strokeStyle = 'rgba(20,20,34,0.9)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(x, cy - s); ctx.lineTo(x + s, cy); ctx.lineTo(x, cy + s); ctx.lineTo(x - s, cy);
@@ -516,26 +523,24 @@ const Timeline = {
     }
 
     if (!kfs.length) {
-      ctx.fillStyle = '#5a6272';
-      ctx.font = '12px system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(235,235,245,0.38)';
+      ctx.font = `500 12px ${CANVAS_FONT}`;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('키프레임 없음', 12, TL.FORM_Y + TL.FORM / 2);
+      ctx.fillText('키프레임 없음', 22, TL.FORM_Y + TL.FORM / 2);
     }
   },
 
   drawScrollbar(ctx, W) {
     const y = TL.SCROLL_Y;
-    ctx.fillStyle = '#12151b';
-    ctx.fillRect(0, y, W, TL.SCROLL);
     const th = this.thumbRect();
-    ctx.fillStyle = this.drag?.type === 'scroll' ? '#5b6477' : '#3a4150';
-    roundRect(ctx, th.x + 1, y + 3, th.w - 2, TL.SCROLL - 6, 4);
+    ctx.fillStyle = this.drag?.type === 'scroll' ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.22)';
+    roundRect(ctx, th.x + 2, y + 4, th.w - 4, TL.SCROLL - 8, 3);
     ctx.fill();
     // 스크롤바 위 키프레임 위치 표시
     const dur = Math.max(0.001, App.duration());
-    ctx.fillStyle = 'rgba(255,200,87,0.8)';
-    for (const k of App.project.keyframes) ctx.fillRect(Math.round((k.t / dur) * (W - 1)), y + 2, 1, 3);
-    ctx.fillStyle = '#ff4d6d';
-    ctx.fillRect(Math.round((Player.t / dur) * (W - 1)), y, 1, TL.SCROLL);
+    ctx.fillStyle = 'rgba(255,214,10,0.85)';
+    for (const k of App.project.keyframes) ctx.fillRect(Math.round((k.t / dur) * (W - 1)), y + 1, 1.5, 3);
+    ctx.fillStyle = '#ff375f';
+    ctx.fillRect(Math.round((Player.t / dur) * (W - 1)), y + 1, 1.5, TL.SCROLL - 2);
   },
 };

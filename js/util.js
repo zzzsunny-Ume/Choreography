@@ -1,8 +1,9 @@
 'use strict';
 
+// iOS 시스템 컬러 기반
 const PALETTE = [
-  '#ff5d73', '#ffb03b', '#ffe066', '#5ee38b', '#3fd0e0', '#4d8dff',
-  '#a67cff', '#ff7ad9', '#ff8a4c', '#9be15d', '#2ec4b6', '#c8d0dc',
+  '#ff453a', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#0a84ff',
+  '#bf5af2', '#ff375f', '#66d4cf', '#5e5ce6', '#ac8e68', '#d1d1d6',
 ];
 
 const U = {

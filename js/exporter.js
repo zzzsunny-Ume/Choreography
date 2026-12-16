@@ -38,28 +38,38 @@ const Exporter = {
       showNames: opt.names,
       snap: p.snap,
       scale: s,
+      bg: 'wallpaper',
     });
     if (opt.overlay) {
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ffffff';
-      ctx.font = `700 ${28 * s}px system-ui, sans-serif`;
+      ctx.font = `800 ${28 * s}px ${CANVAS_FONT}`;
       ctx.fillText(p.name || '', 34 * s, 26 * s);
       if (App.audioName) {
-        ctx.fillStyle = 'rgba(200,206,220,0.7)';
-        ctx.font = `${16 * s}px system-ui, sans-serif`;
+        ctx.fillStyle = 'rgba(235,235,245,0.6)';
+        ctx.font = `500 ${16 * s}px ${CANVAS_FONT}`;
         ctx.fillText('♪ ' + App.audioName.replace(/\.[^.]+$/, ''), 34 * s, 62 * s);
       }
-      ctx.textAlign = 'right';
+      // 시간 (유리 캡슐)
+      ctx.font = `600 ${24 * s}px "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const label = U.fmtTime(t, 2);
+      const tw = ctx.measureText(label).width + 30 * s, th = 44 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.1)';
+      roundRect(ctx, W - 30 * s - tw, 22 * s, tw, th, th / 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.font = `600 ${26 * s}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.fillText(U.fmtTime(t, 2), W - 34 * s, 26 * s);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, W - 30 * s - tw / 2, 22 * s + th / 2 + 1);
       // 진행 막대
       const dur = App.duration();
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(0, H - 6 * s, W, 6 * s);
-      ctx.fillStyle = '#6c8cff';
-      ctx.fillRect(0, H - 6 * s, W * U.clamp(t / dur, 0, 1), 6 * s);
+      const bw = W - 68 * s, bx = 34 * s, by = H - 22 * s, bh = 5 * s;
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      roundRect(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+      const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      g.addColorStop(0, '#0a84ff'); g.addColorStop(1, '#bf5af2');
+      ctx.fillStyle = g;
+      roundRect(ctx, bx, by, Math.max(bh, bw * U.clamp(t / dur, 0, 1)), bh, bh / 2); ctx.fill();
     }
   },
 

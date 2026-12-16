@@ -3,128 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b16">
 <title>Choreography · 동선 편집기</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- 배경 (블러된 컬러 블롭) -->
+<div class="wallpaper" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+</div>
+
 <div id="app">
   <!-- 상단 바 -->
-  <header class="topbar">
+  <header class="topbar glass">
     <div class="brand">
-      <span class="logo">◎</span>
-      <span id="projectName" class="pname">동선 편집기</span>
-      <span id="songName" class="song-name"></span>
+      <span class="app-icon"><span></span></span>
+      <div class="brand-text">
+        <span id="projectName" class="pname">동선 편집기</span>
+        <span id="songName" class="song-name"></span>
+      </div>
     </div>
     <div class="tb-group">
-      <button id="btnNew">포메이션 만들기</button>
-      <button id="btnSong">노래 선택</button>
-      <span class="sep"></span>
-      <button id="btnUndo" class="icon" title="되돌리기 (Ctrl+Z)">↶</button>
-      <button id="btnRedo" class="icon" title="다시 실행 (Ctrl+Shift+Z)">↷</button>
-      <span class="sep"></span>
-      <button id="btnSave" title="프로젝트를 .json 파일로 저장">저장</button>
-      <button id="btnLoad" title=".json 프로젝트 불러오기">불러오기</button>
-      <button id="btnExport" class="primary">동영상 렌더링</button>
+      <button id="btnNew" class="pill">＋ 포메이션 만들기</button>
+      <button id="btnSong" class="pill">♪ 노래 선택</button>
+      <div class="pill-group">
+        <button id="btnUndo" class="round" title="되돌리기 (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="round" title="다시 실행 (Ctrl+Shift+Z)">↷</button>
+      </div>
+      <div class="pill-group">
+        <button id="btnSave" class="pill ghost" title="프로젝트를 .json 파일로 저장 (Ctrl+S)">저장</button>
+        <button id="btnLoad" class="pill ghost" title=".json 프로젝트 불러오기">불러오기</button>
+        <button id="btnHelp" class="round" title="단축키">?</button>
+      </div>
+      <button id="btnExport" class="pill primary">● 동영상 렌더링</button>
     </div>
   </header>
 
   <!-- 작업 영역 -->
   <main class="workspace">
     <aside class="side">
-      <section class="panel">
-        <h3>무대</h3>
-        <div class="row2">
-          <label>가로 칸 <input id="inCols" type="number" min="1" max="40"></label>
-          <label>세로 칸 <input id="inRows" type="number" min="1" max="40"></label>
+      <section class="widget">
+        <div class="w-head">
+          <span class="w-icon i-dancer">●</span>
+          <h3>댄서</h3>
+          <span id="dancerCount" class="w-badge"></span>
         </div>
-        <label class="row">위치 스냅
-          <select id="inSnap">
-            <option value="1">1칸</option>
-            <option value="0.5">0.5칸</option>
-            <option value="0.25">0.25칸</option>
-            <option value="0">자유</option>
-          </select>
-        </label>
-        <label class="row">이동 방식
-          <select id="inEasing">
-            <option value="smooth">부드럽게 (가속·감속)</option>
-            <option value="linear">일정한 속도</option>
-          </select>
-        </label>
-        <label class="check"><input id="inPaths" type="checkbox"> 다음 동선 미리 보기</label>
-        <label class="check"><input id="inNames" type="checkbox"> 이름 표시</label>
-      </section>
-
-      <section class="panel">
-        <h3>박자 <span class="muted">(선택)</span></h3>
-        <div class="row2">
-          <label>BPM <input id="inBpm" type="number" min="0" max="400" step="0.1" placeholder="없음"></label>
-          <label>첫 박 (초) <input id="inBeatOffset" type="number" min="0" step="0.01"></label>
-        </div>
-        <label class="check"><input id="inBeatSnap" type="checkbox"> 박자에 맞춰 스냅</label>
-      </section>
-
-      <section class="panel">
-        <h3>댄서 <span id="dancerCount" class="muted"></span></h3>
         <div id="dancerList" class="dancer-list"></div>
-        <button id="btnAddDancer" class="wide">+ 댄서 추가</button>
+        <button id="btnAddDancer" class="pill wide soft">＋ 댄서 추가</button>
       </section>
 
-      <section class="panel">
-        <h3>키프레임</h3>
+      <section class="widget">
+        <div class="w-head">
+          <span class="w-icon i-kf">◆</span>
+          <h3>키프레임</h3>
+        </div>
         <div id="kfInfo"></div>
       </section>
 
-      <section class="panel help">
-        <h3>단축키</h3>
-        <ul>
-          <li><kbd>Space</kbd> 재생 / 정지</li>
-          <li><kbd>K</kbd> 현재 시간에 키프레임</li>
-          <li><kbd>[</kbd> <kbd>]</kbd> 이전 / 다음 키프레임</li>
-          <li><kbd>Del</kbd> 선택한 키프레임 삭제</li>
-          <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 선택 댄서 이동 (선택 없으면 시간 이동)</li>
-          <li><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> 포메이션 복사 / 붙여넣기</li>
-          <li><kbd>Ctrl</kbd>+<kbd>A</kbd> 모든 댄서 선택</li>
-          <li>타임라인: <b>휠</b> 확대/축소, <b>Shift+휠</b> 좌우 이동</li>
-          <li>드래그 중 <kbd>Alt</kbd>: 스냅 끄기</li>
-        </ul>
+      <section class="widget">
+        <div class="w-head">
+          <span class="w-icon i-stage">▦</span>
+          <h3>무대</h3>
+        </div>
+        <div class="row2">
+          <label class="field"><span>가로 칸</span><input id="inCols" type="number" min="1" max="40"></label>
+          <label class="field"><span>세로 칸</span><input id="inRows" type="number" min="1" max="40"></label>
+        </div>
+        <div class="field-label">위치 스냅</div>
+        <select id="inSnap" class="seg-src">
+          <option value="1">1칸</option>
+          <option value="0.5">0.5칸</option>
+          <option value="0.25">0.25칸</option>
+          <option value="0">자유</option>
+        </select>
+        <div class="field-label">이동 방식</div>
+        <select id="inEasing" class="seg-src">
+          <option value="smooth">부드럽게</option>
+          <option value="linear">일정한 속도</option>
+        </select>
+        <div class="switch-list">
+          <label class="switch-row"><span>다음 동선 미리 보기</span><input id="inPaths" type="checkbox" class="switch"></label>
+          <label class="switch-row"><span>이름 표시</span><input id="inNames" type="checkbox" class="switch"></label>
+        </div>
+      </section>
+
+      <section class="widget">
+        <div class="w-head">
+          <span class="w-icon i-beat">♩</span>
+          <h3>박자</h3>
+          <span class="w-badge muted">선택</span>
+        </div>
+        <div class="row2">
+          <label class="field"><span>BPM</span><input id="inBpm" type="number" min="0" max="400" step="0.1" placeholder="없음"></label>
+          <label class="field"><span>첫 박 (초)</span><input id="inBeatOffset" type="number" min="0" step="0.01"></label>
+        </div>
+        <div class="switch-list">
+          <label class="switch-row"><span>박자에 맞춰 스냅</span><input id="inBeatSnap" type="checkbox" class="switch"></label>
+        </div>
       </section>
     </aside>
 
-    <section class="stage-wrap">
+    <section class="stage-wrap glass">
       <canvas id="stage"></canvas>
       <div id="stageHint" class="stage-hint"></div>
     </section>
   </main>
 
   <!-- 재생 컨트롤 -->
-  <section class="transport">
+  <section class="transport glass">
     <div class="tp-left">
-      <button id="btnToStart" class="icon" title="처음으로 (Home)">⏮</button>
-      <button id="btnPrevKf" class="icon" title="이전 키프레임 ([)">◀◆</button>
-      <button id="btnPlay" class="icon play" title="재생/정지 (Space)">▶</button>
-      <button id="btnNextKf" class="icon" title="다음 키프레임 (])">◆▶</button>
-      <span id="timeDisplay" class="time">00:00.00 / 00:00.00</span>
+      <div class="time-widget">
+        <span id="timeDisplay" class="time">00:00.00 / 00:00.00</span>
+      </div>
     </div>
     <div class="tp-mid">
-      <button id="btnAddKf" title="현재 시간에 현재 포메이션을 키프레임으로 저장 (K)">◆ 키프레임 추가</button>
-      <button id="btnCopy" title="현재 포메이션 복사 (Ctrl+C)">복사</button>
-      <button id="btnPaste" title="복사한 포메이션을 현재 시간에 붙여넣기 (Ctrl+V)">붙여넣기</button>
+      <button id="btnToStart" class="round" title="처음으로 (Home)">⏮</button>
+      <button id="btnPrevKf" class="round" title="이전 키프레임 ([)">◂◆</button>
+      <button id="btnPlay" class="play" title="재생/정지 (Space)">▶</button>
+      <button id="btnNextKf" class="round" title="다음 키프레임 (])">◆▸</button>
+      <span class="tp-sep"></span>
+      <button id="btnAddKf" class="pill kf" title="현재 시간에 현재 포메이션을 키프레임으로 저장 (K)">◆ 키프레임</button>
+      <button id="btnCopy" class="pill ghost" title="현재 포메이션 복사 (Ctrl+C)">복사</button>
+      <button id="btnPaste" class="pill ghost" title="복사한 포메이션을 현재 시간에 붙여넣기 (Ctrl+V)">붙여넣기</button>
     </div>
     <div class="tp-right">
-      <button id="btnZoomOut" class="icon" title="축소">－</button>
-      <button id="btnZoomFit" title="전체 보기">전체</button>
-      <button id="btnZoomIn" class="icon" title="확대">＋</button>
-      <label class="vol" title="볼륨">🔊 <input id="inVolume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+      <div class="pill-group">
+        <button id="btnZoomOut" class="round" title="축소">－</button>
+        <button id="btnZoomFit" class="pill ghost" title="전체 보기">전체</button>
+        <button id="btnZoomIn" class="round" title="확대">＋</button>
+      </div>
+      <label class="vol" title="볼륨"><span>🔈</span><input id="inVolume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
     </div>
   </section>
 
   <!-- 타임라인 -->
-  <section class="timeline">
+  <section class="timeline glass">
     <div class="track-labels">
       <div class="lbl ruler-lbl"></div>
-      <div class="lbl form-lbl">포메이션</div>
-      <div class="lbl audio-lbl">음악</div>
+      <div class="lbl form-lbl"><span class="chip chip-kf">포메이션</span></div>
+      <div class="lbl audio-lbl"><span class="chip chip-audio">음악</span></div>
       <div class="lbl scroll-lbl"></div>
     </div>
     <div class="tl-canvas-wrap"><canvas id="timeline"></canvas></div>
@@ -134,12 +153,12 @@
 <!-- 시작 화면 -->
 <div id="welcome" class="overlay hidden">
   <div class="welcome">
-    <div class="w-logo">◎</div>
+    <div class="w-tile"><span></span></div>
     <h1>동선 편집기</h1>
-    <p>음악에 맞춰 무대 위 동선을 짜고, 동영상으로 렌더링하세요.</p>
+    <p>음악에 맞춰 무대 위 동선을 짜고,<br>동영상으로 렌더링하세요.</p>
     <div class="w-actions">
-      <button id="wNew" class="primary big">포메이션 만들기</button>
-      <button id="wLoad" class="big">프로젝트 불러오기</button>
+      <button id="wNew" class="pill primary big">포메이션 만들기</button>
+      <button id="wLoad" class="pill big">프로젝트 불러오기</button>
     </div>
   </div>
 </div>
@@ -149,16 +168,16 @@
   <div class="modal">
     <h2>포메이션 만들기</h2>
     <p class="muted">무대를 몇 칸의 격자로 나눌지 정하세요. 격자의 교차점이 좌표가 됩니다.</p>
-    <label class="row">제목 <input id="cName" type="text" value="새 안무"></label>
-    <div class="row2">
-      <label>가로 칸 <input id="cCols" type="number" min="1" max="40" value="8"></label>
-      <label>세로 칸 <input id="cRows" type="number" min="1" max="40" value="6"></label>
+    <label class="field"><span>제목</span><input id="cName" type="text" value="새 안무"></label>
+    <div class="row3">
+      <label class="field"><span>가로 칸</span><input id="cCols" type="number" min="1" max="40" value="8"></label>
+      <label class="field"><span>세로 칸</span><input id="cRows" type="number" min="1" max="40" value="6"></label>
+      <label class="field"><span>댄서 수</span><input id="cCount" type="number" min="1" max="40" value="5"></label>
     </div>
-    <label class="row">댄서 수 <input id="cCount" type="number" min="1" max="40" value="5"></label>
     <canvas id="cPreview" class="c-preview"></canvas>
     <div class="modal-actions">
-      <button data-close>취소</button>
-      <button id="cCreate" class="primary">생성</button>
+      <button class="pill ghost" data-close>취소</button>
+      <button id="cCreate" class="pill primary">생성</button>
     </div>
   </div>
 </div>
@@ -176,14 +195,14 @@
       </div>
     </label>
     <div id="songStatus" class="muted small"></div>
-    <div class="or">또는</div>
+    <div class="or"><span>또는</span></div>
     <div class="row-inline">
       <span>노래 없이 시작 · 길이</span>
       <input id="silentDur" type="number" min="5" max="1800" value="60" style="width:80px"> 초
-      <button id="btnSilent">시작</button>
+      <button id="btnSilent" class="pill">시작</button>
     </div>
     <div class="modal-actions">
-      <button data-close>닫기</button>
+      <button class="pill ghost" data-close>닫기</button>
     </div>
   </div>
 </div>
@@ -194,7 +213,7 @@
     <h2>동영상 렌더링</h2>
     <div id="exportSetup">
       <div class="row2">
-        <label>해상도
+        <label class="field"><span>해상도</span>
           <select id="eRes">
             <option value="1920x1080">1920 × 1080 (가로 16:9)</option>
             <option value="1280x720" selected>1280 × 720 (가로 16:9)</option>
@@ -202,7 +221,7 @@
             <option value="1080x1920">1080 × 1920 (세로 9:16)</option>
           </select>
         </label>
-        <label>프레임
+        <label class="field"><span>프레임</span>
           <select id="eFps">
             <option value="30" selected>30 fps</option>
             <option value="60">60 fps</option>
@@ -211,16 +230,18 @@
         </label>
       </div>
       <div class="row2">
-        <label>시작 (초) <input id="eStart" type="number" min="0" step="0.1"></label>
-        <label>끝 (초) <input id="eEnd" type="number" min="0" step="0.1"></label>
+        <label class="field"><span>시작 (초)</span><input id="eStart" type="number" min="0" step="0.1"></label>
+        <label class="field"><span>끝 (초)</span><input id="eEnd" type="number" min="0" step="0.1"></label>
       </div>
-      <label class="check"><input id="ePaths" type="checkbox" checked> 다음 동선 표시</label>
-      <label class="check"><input id="eNames" type="checkbox" checked> 이름 표시</label>
-      <label class="check"><input id="eOverlay" type="checkbox" checked> 제목 · 시간 표시</label>
-      <p class="muted small">렌더링은 실제 재생 속도로 진행됩니다(곡 길이만큼 걸림). 렌더링 중에는 이 탭을 화면에 띄워 두세요.</p>
+      <div class="switch-list boxed">
+        <label class="switch-row"><span>다음 동선 표시</span><input id="ePaths" type="checkbox" class="switch" checked></label>
+        <label class="switch-row"><span>이름 표시</span><input id="eNames" type="checkbox" class="switch" checked></label>
+        <label class="switch-row"><span>제목 · 시간 표시</span><input id="eOverlay" type="checkbox" class="switch" checked></label>
+      </div>
+      <p class="muted small note">렌더링은 실제 재생 속도로 진행됩니다(곡 길이만큼 걸림). 렌더링 중에는 이 탭을 화면에 띄워 두세요.</p>
       <div class="modal-actions">
-        <button data-close>닫기</button>
-        <button id="eStartBtn" class="primary">렌더링 시작</button>
+        <button class="pill ghost" data-close>닫기</button>
+        <button id="eStartBtn" class="pill primary">렌더링 시작</button>
       </div>
     </div>
     <div id="exportRun" class="hidden">
@@ -228,16 +249,54 @@
       <div class="progress"><div id="eBar" class="bar"></div></div>
       <div id="eStatus" class="muted small"></div>
       <div class="modal-actions">
-        <button id="eCancel">취소</button>
+        <button id="eCancel" class="pill">취소</button>
       </div>
     </div>
     <div id="exportDone" class="hidden">
       <video id="eVideo" controls class="export-video"></video>
       <div id="eInfo" class="muted small"></div>
       <div class="modal-actions">
-        <button id="eAgain">다시 렌더링</button>
-        <a id="eDownload" class="btn primary" download>다운로드</a>
+        <button id="eAgain" class="pill ghost">다시 렌더링</button>
+        <a id="eDownload" class="pill primary btn" download>다운로드</a>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 확인 -->
+<div id="confirmModal" class="overlay hidden">
+  <div class="modal small-modal">
+    <h2>확인</h2>
+    <p id="cfMsg"></p>
+    <div class="modal-actions">
+      <button id="cfCancel" class="pill ghost">취소</button>
+      <button id="cfOk" class="pill danger-fill">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 단축키 -->
+<div id="helpModal" class="overlay hidden">
+  <div class="modal">
+    <h2>단축키 · 사용법</h2>
+    <ul class="help-list">
+      <li><span><kbd>Space</kbd></span><span>재생 / 정지</span></li>
+      <li><span><kbd>K</kbd></span><span>현재 시간에 키프레임</span></li>
+      <li><span><kbd>[</kbd> <kbd>]</kbd></span><span>이전 / 다음 키프레임</span></li>
+      <li><span><kbd>Del</kbd></span><span>선택한 키프레임 삭제</span></li>
+      <li><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></span><span>무대를 클릭한 뒤: 선택 댄서 이동 · 타임라인을 클릭한 뒤: 시간 이동</span></li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd></span><span>포메이션 복사 / 붙여넣기</span></li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>A</kbd></span><span>모든 댄서 선택</span></li>
+      <li><span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>되돌리기 (<kbd>Shift</kbd> 함께: 다시 실행)</span></li>
+      <li><span>휠</span><span>타임라인 확대 / 축소</span></li>
+      <li><span><kbd>Shift</kbd>+휠</span><span>타임라인 좌우 이동</span></li>
+      <li><span>빨간 재생헤드</span><span>끌어서 원하는 순간 미리보기</span></li>
+      <li><span>◆ 드래그</span><span>키프레임 시간 옮기기 · 빈 곳 더블클릭: 추가</span></li>
+      <li><span>댄서 더블클릭</span><span>이름 바꾸기</span></li>
+      <li><span>드래그 중 <kbd>Alt</kbd></span><span>스냅 끄기</span></li>
+    </ul>
+    <div class="modal-actions">
+      <button class="pill primary" data-close>확인</button>
     </div>
   </div>
 </div>
